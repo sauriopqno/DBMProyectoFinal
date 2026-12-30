@@ -1,0 +1,2390 @@
+-- Generado por Oracle SQL Developer Data Modeler 23.1.0.087.0806
+--   en:        2026-11-10 10:38:21 CST
+--   sitio:      Oracle Database 12c
+--   tipo:      Oracle Database 12c
+
+CREATE TABLE pf_articulo (
+    cve_articulo VARCHAR2(100) NOT NULL
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_articulo__idx ON
+    pf_articulo (
+        cve_articulo
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_articulo ADD CONSTRAINT pk_pf_articulo PRIMARY KEY ( cve_articulo );
+
+CREATE TABLE pf_articulo_h (
+    cve_articulo_h NUMBER NOT NULL CHECK ( cve_articulo_h > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_articulo_h ADD CONSTRAINT pk_pf_articulo_h PRIMARY KEY ( cve_articulo_h ) USING INDEX TABLESPACE indx;
+ALTER TABLE pf_articulo_h ADD (cve_articulo VARCHAR2(100));
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_articulo
+AFTER INSERT ON pf_articulo
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_articulo_h (cve_articulo, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_articulo, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_articulo
+AFTER UPDATE ON pf_articulo
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_articulo_h (cve_articulo, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_articulo, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_articulo
+AFTER DELETE ON pf_articulo
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_articulo_h (cve_articulo, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_articulo, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+
+
+CREATE TABLE pf_cajas_reg (
+    cve_caja   NUMBER NOT NULL CHECK ( cve_caja > 0 ),
+    cve_tienda NUMBER NOT NULL CHECK ( cve_tienda > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_cajas_reg__idx ON
+    pf_cajas_reg (
+        cve_caja
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_cajas_reg ADD CONSTRAINT pk_pf_cajas_reg PRIMARY KEY ( cve_caja );
+
+CREATE TABLE pf_cajas_reg_h (
+    cve_cajas_reg_h NUMBER NOT NULL CHECK ( cve_cajas_reg_h > 0 ),
+    cve_caja        NUMBER NOT NULL CHECK ( cve_caja > 0 ),
+    cve_tienda      NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    modificado_por  VARCHAR2(100 CHAR),
+    modificado_en   DATE,
+    creado_por      VARCHAR2(100 CHAR),
+    creado_en       DATE,
+    accion          VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_cajas_reg_h ADD CONSTRAINT pk_pf_cajas_reg_h PRIMARY KEY ( cve_cajas_reg_h ) USING INDEX TABLESPACE indx;
+
+
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_cajas_reg
+AFTER INSERT ON pf_cajas_reg
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_cajas_reg_h (cve_caja, cve_tienda, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_caja,:NEW.cve_tienda, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_cajas_reg
+AFTER UPDATE ON pf_cajas_reg
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_cajas_reg_h (cve_caja, cve_tienda, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_caja,:NEW.cve_tienda, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_cajas_reg
+AFTER DELETE ON pf_cajas_reg
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_cajas_reg_h (cve_caja, cve_tienda, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_caja,:OLD.cve_tienda, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+
+
+
+CREATE TABLE pf_ciudad (
+    cve_ciudad    VARCHAR2(50 CHAR) NOT NULL,
+    nombre_ciudad VARCHAR2(50 CHAR) NOT NULL,
+    cve_estado    NUMBER NOT NULL CHECK ( cve_estado > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_ciudad__idx ON
+    pf_ciudad (
+        cve_ciudad
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_ciudad ADD CONSTRAINT pk_pf_ciudad PRIMARY KEY ( cve_ciudad );
+
+CREATE TABLE pf_ciudad_h (
+    cve_ciudad_h   NUMBER NOT NULL CHECK ( cve_ciudad_h > 0 ),
+    cve_ciudad     VARCHAR2(50 CHAR) NOT NULL,
+    nombre_ciudad  VARCHAR2(50 CHAR) NOT NULL,
+    cve_estado     NUMBER NOT NULL CHECK ( cve_estado > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_ciudad_h ADD CONSTRAINT pk_pf_ciudad_h PRIMARY KEY ( cve_ciudad_h ) USING INDEX TABLESPACE indx;
+
+
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_ciudad
+AFTER INSERT ON pf_ciudad
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_ciudad_h (cve_ciudad, nombre_ciudad, cve_estado, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_ciudad, :NEW.nombre_ciudad, :NEW.cve_estado, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_ciudad
+AFTER UPDATE ON pf_ciudad
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_ciudad_h (cve_ciudad, nombre_ciudad, cve_estado, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_ciudad, :NEW.nombre_ciudad, :NEW.cve_estado, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_ciudad
+AFTER DELETE ON pf_ciudad
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_ciudad_h (cve_ciudad, nombre_ciudad, cve_estado, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_ciudad, :OLD.nombre_ciudad, :OLD.cve_estado, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+
+CREATE TABLE pf_cliente (
+    cve_cliente      NUMBER NOT NULL CHECK ( cve_cliente > 0 ),
+    cve_persona      NUMBER NOT NULL CHECK ( cve_persona > 0 ),
+    cve_tipo_cliente NUMBER NOT NULL CHECK ( cve_tipo_cliente > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE UNIQUE INDEX pf_cliente__idx ON
+    pf_cliente (
+        cve_persona
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_cliente ADD CONSTRAINT pk_pf_cliente PRIMARY KEY ( cve_cliente );
+ALTER TABLE pf_cliente ADD CONSTRAINT uk_pf_cliente_persona UNIQUE ( cve_persona );
+
+CREATE TABLE pf_cliente_h (
+    cve_cliente_h    NUMBER NOT NULL CHECK ( cve_cliente_h > 0 ),
+    cve_cliente      NUMBER NOT NULL CHECK ( cve_cliente > 0 ),
+    cve_persona      NUMBER NOT NULL CHECK ( cve_persona > 0 ),
+    cve_tipo_cliente NUMBER NOT NULL CHECK ( cve_tipo_cliente > 0 ),
+    modificado_por   VARCHAR2(100 CHAR),
+    modificado_en    DATE,
+    creado_por       VARCHAR2(100 CHAR),
+    creado_en        DATE,
+    accion           VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_cliente_h ADD CONSTRAINT pk_pf_cliente_h PRIMARY KEY ( cve_cliente_h ) USING INDEX TABLESPACE indx;
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_cliente
+AFTER INSERT ON pf_cliente
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_cliente_h (cve_cliente, cve_persona, cve_tipo_cliente, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_cliente,:NEW.cve_persona,:NEW.cve_tipo_cliente, USER, SYSDATE, 'INSERT');
+END;
+/
+CREATE OR REPLACE TRIGGER trg_upd_pf_cliente
+AFTER UPDATE ON pf_cliente
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_cliente_h (cve_cliente, cve_persona, cve_tipo_cliente, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_cliente,:NEW.cve_persona,:NEW.cve_tipo_cliente, USER, SYSDATE, 'UPDATE');
+END;
+/
+CREATE OR REPLACE TRIGGER trg_del_pf_cliente
+AFTER DELETE ON pf_cliente
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_cliente_h (cve_cliente, cve_persona, cve_tipo_cliente, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_cliente,:OLD.cve_persona,:OLD.cve_tipo_cliente, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_correo (
+    cve_correo    NUMBER NOT NULL CHECK ( cve_correo > 0 ),
+    correo_electr VARCHAR2(50 CHAR) NOT NULL,
+    cve_persona   NUMBER NOT NULL CHECK ( cve_persona > 0 )
+)TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_correo__idx ON
+    pf_correo (
+        cve_correo
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_correo ADD CONSTRAINT pk_pf_correo PRIMARY KEY ( cve_correo );
+ALTER TABLE pf_correo ADD CONSTRAINT uk_pf_correo UNIQUE ( correo_electr );
+
+CREATE TABLE pf_correo_h (
+    cve_correo_h   NUMBER NOT NULL CHECK ( cve_correo_h > 0 ),
+    cve_correo     NUMBER NOT NULL CHECK ( cve_correo > 0 ),
+    correo_electr  VARCHAR2(50 CHAR) NOT NULL,
+    cve_persona    NUMBER NOT NULL CHECK ( cve_persona > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_correo_h ADD CONSTRAINT pk_pf_correo_h PRIMARY KEY ( cve_correo_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_correo
+AFTER INSERT ON pf_correo
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_correo_h (cve_correo, correo_electr, cve_persona, creado_por, creado_en, accion)    
+    VALUES (:NEW.cve_correo, :NEW.correo_electr, :NEW.cve_persona, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_correo
+AFTER UPDATE ON pf_correo
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_correo_h (cve_correo, correo_electr, cve_persona, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_correo, :NEW.correo_electr, :NEW.cve_persona, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_correo
+AFTER DELETE ON pf_correo
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_correo_h (cve_correo, correo_electr, cve_persona, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_correo, :OLD.correo_electr, :OLD.cve_persona, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+
+
+
+
+CREATE TABLE pf_depto (
+    cve_depto           NUMBER NOT NULL CHECK ( cve_depto > 0 ),
+    nombre_departamento VARCHAR2(50 CHAR) NOT NULL
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_depto__idx ON
+    pf_depto (
+        cve_depto
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_depto ADD CONSTRAINT pk_pf_depto PRIMARY KEY ( cve_depto );
+
+CREATE TABLE pf_depto_h (
+    cve_depto_h         NUMBER NOT NULL CHECK ( cve_depto_h > 0 ),
+    cve_depto           NUMBER NOT NULL CHECK ( cve_depto > 0 ),
+    nombre_departamento VARCHAR2(50 CHAR) NOT NULL,
+    modificado_por      VARCHAR2(100 CHAR),
+    modificado_en       DATE,
+    creado_por          VARCHAR2(100 CHAR),
+    creado_en           DATE,
+    accion              VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_depto_h ADD CONSTRAINT pk_pf_depto_h PRIMARY KEY ( cve_depto_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_depto
+AFTER INSERT ON pf_depto
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_depto_h (cve_depto, nombre_departamento, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_depto, :NEW.nombre_departamento, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_depto
+AFTER UPDATE ON pf_depto
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_depto_h (cve_depto, nombre_departamento, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_depto, :NEW.nombre_departamento, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_depto
+AFTER DELETE ON pf_depto
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_depto_h (cve_depto, nombre_departamento, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_depto, :OLD.nombre_departamento, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+CREATE TABLE pf_descuento (
+    cve_descuento   NUMBER NOT NULL CHECK ( cve_descuento > 0 ),
+    nombre_campania VARCHAR2(100 CHAR) NOT NULL,
+    porcentaje      NUMBER NOT NULL CHECK ( porcentaje > 0 ),
+    fecha_inicio    DATE NOT NULL,
+    fecha_fin       DATE NOT NULL
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_descuento__idx ON
+    pf_descuento (
+        cve_descuento
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_descuento ADD CONSTRAINT pk_pf_descuento PRIMARY KEY ( cve_descuento );
+
+CREATE TABLE pf_descuento_h (
+    cve_descuento_h NUMBER NOT NULL CHECK ( cve_descuento_h > 0 ),
+    cve_descuento   NUMBER NOT NULL CHECK ( cve_descuento > 0 ),
+    nombre_campania VARCHAR2(100 CHAR) NOT NULL,
+    porcentaje      NUMBER NOT NULL CHECK ( porcentaje > 0 ),
+    fecha_inicio    DATE NOT NULL,
+    fecha_fin       DATE NOT NULL,
+    modificado_por  VARCHAR2(100 CHAR),
+    modificado_en   DATE,
+    creado_por      VARCHAR2(100 CHAR),
+    creado_en       DATE,
+    accion          VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_descuento_h ADD CONSTRAINT pk_pf_descuento_h PRIMARY KEY ( cve_descuento_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_descuento
+AFTER INSERT ON pf_descuento
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_descuento_h (cve_descuento, nombre_campania, porcentaje, fecha_inicio, fecha_fin, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_descuento, :NEW.nombre_campania, :NEW.porcentaje, :NEW.fecha_inicio, :NEW.fecha_fin, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_descuento
+AFTER UPDATE ON pf_descuento
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_descuento_h (cve_descuento, nombre_campania, porcentaje, fecha_inicio, fecha_fin, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_descuento, :NEW.nombre_campania, :NEW.porcentaje, :NEW.fecha_inicio, :NEW.fecha_fin, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_descuento
+AFTER DELETE ON pf_descuento
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_descuento_h (cve_descuento, nombre_campania, porcentaje, fecha_inicio, fecha_fin, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_descuento, :OLD.nombre_campania, :OLD.porcentaje, :OLD.fecha_inicio, :OLD.fecha_fin, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+CREATE TABLE pf_devolucion (
+    cve_devolucion      NUMBER NOT NULL CHECK ( cve_devolucion > 0 ),
+    fecha_devolucion    DATE NOT NULL,
+    cantidad_devolucion NUMBER NOT NULL CHECK ( cantidad_devolucion > 0 ),
+    motivo_devolucion   VARCHAR2(150 CHAR) NOT NULL,
+    cve_articulo        VARCHAR2(100) NOT NULL,
+    cve_venta           NUMBER NOT NULL CHECK ( cve_venta > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_devolucion__idx ON
+    pf_devolucion (
+        cve_devolucion
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_devolucion ADD CONSTRAINT pk_pf_devolucion PRIMARY KEY ( cve_devolucion );
+
+CREATE TABLE pf_devolucion_h (
+    cve_devolucion_h    NUMBER NOT NULL CHECK ( cve_devolucion_h > 0 ),
+    cve_devolucion      NUMBER NOT NULL CHECK ( cve_devolucion > 0 ),
+    fecha_devolucion    DATE NOT NULL,
+    cantidad_devolucion NUMBER NOT NULL CHECK ( cantidad_devolucion > 0 ),
+    motivo_devolucion   VARCHAR2(150 CHAR) NOT NULL,
+    cve_articulo        VARCHAR2(100) NOT NULL,
+    cve_venta           NUMBER NOT NULL CHECK ( cve_venta > 0 ),
+    modificado_por      VARCHAR2(100 CHAR),
+    modificado_en       DATE,
+    creado_por          VARCHAR2(100 CHAR),
+    creado_en           DATE,
+    accion              VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_devolucion_h ADD CONSTRAINT pk_pf_devolucion_h PRIMARY KEY ( cve_devolucion_h ) USING INDEX TABLESPACE indx;
+
+
+CREATE OR REPLACE TRIGGER trg_inst_pf_devolucion
+AFTER INSERT ON pf_devolucion
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_devolucion_h (cve_devolucion, fecha_devolucion, cantidad_devolucion, motivo_devolucion, cve_articulo, cve_venta, creado_por, creado_en, accion)
+    VALUES(:NEW.cve_devolucion, :NEW.fecha_devolucion, :NEW.cantidad_devolucion, :NEW.motivo_devolucion, :NEW.cve_articulo, :NEW.cve_venta, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_devolucion
+AFTER UPDATE ON pf_devolucion
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_devolucion_h (cve_devolucion, fecha_devolucion, cantidad_devolucion, motivo_devolucion, cve_articulo, cve_venta, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_devolucion, :NEW.fecha_devolucion, :NEW.cantidad_devolucion, :NEW.motivo_devolucion, :NEW.cve_articulo, :NEW.cve_venta, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_devolucion
+AFTER DELETE ON pf_devolucion
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_devolucion_h (cve_devolucion, fecha_devolucion, cantidad_devolucion, motivo_devolucion, cve_articulo, cve_venta, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_devolucion, :OLD.fecha_devolucion, :OLD.cantidad_devolucion, :OLD.motivo_devolucion, :OLD.cve_articulo, :OLD.cve_venta, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+
+
+CREATE TABLE pf_direccion (
+    cve_direccion NUMBER NOT NULL CHECK ( cve_direccion > 0 ),
+    calle         VARCHAR2(50 CHAR) NOT NULL,
+    num_ext       VARCHAR2(10 CHAR) NOT NULL,
+    num_int       VARCHAR2(10 CHAR) NOT NULL,
+    colonia       VARCHAR2(50 CHAR) NOT NULL,
+    cp            VARCHAR2(5 CHAR) NOT NULL,
+    cve_ciudad    VARCHAR2(50 CHAR) NOT NULL
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_direccion__idx ON
+    pf_direccion (
+        cve_direccion
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_direccion ADD CONSTRAINT pk_pf_direccion PRIMARY KEY ( cve_direccion );
+
+CREATE TABLE pf_direccion_h (
+    cve_direccion_h NUMBER NOT NULL CHECK ( cve_direccion_h > 0 ),
+    cve_direccion   NUMBER NOT NULL CHECK ( cve_direccion > 0 ),
+    calle           VARCHAR2(50 CHAR) NOT NULL,
+    num_ext         VARCHAR2(10 CHAR) NOT NULL,
+    num_int         VARCHAR2(10 CHAR) NOT NULL,
+    colonia         VARCHAR2(50 CHAR) NOT NULL,
+    cp              VARCHAR2(5 CHAR) NOT NULL,
+    cve_ciudad      VARCHAR2(50 CHAR) NOT NULL,
+    modificado_por  VARCHAR2(100 CHAR),
+    modificado_en   DATE,
+    creado_por      VARCHAR2(100 CHAR),
+    creado_en       DATE,
+    accion          VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_direccion_h ADD CONSTRAINT pk_pf_direccion_h PRIMARY KEY ( cve_direccion_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_direccion
+AFTER INSERT ON pf_direccion
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_direccion_h (cve_direccion, calle, num_ext, num_int, colonia, cp, cve_ciudad, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_direccion, :NEW.calle, :NEW.num_ext, :NEW.num_int, :NEW.colonia, :NEW.cp, :NEW.cve_ciudad, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_direccion
+AFTER UPDATE ON pf_direccion
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_direccion_h (cve_direccion, calle, num_ext, num_int, colonia, cp, cve_ciudad, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_direccion, :NEW.calle, :NEW.num_ext, :NEW.num_int, :NEW.colonia, :NEW.cp, :NEW.cve_ciudad, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_direccion
+AFTER DELETE ON pf_direccion
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_direccion_h (cve_direccion, calle, num_ext, num_int, colonia, cp, cve_ciudad, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_direccion, :OLD.calle, :OLD.num_ext, :OLD.num_int, :OLD.colonia, :OLD.cp, :OLD.cve_ciudad, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+CREATE TABLE pf_empleado (
+    cve_empleado       NUMBER NOT NULL CHECK ( cve_empleado > 0 ),
+    rfc                VARCHAR2(13 CHAR) NOT NULL,
+    fecha_contratacion DATE NOT NULL,
+    cve_persona        NUMBER NOT NULL CHECK ( cve_persona > 0 ),
+    cve_puestos        NUMBER NOT NULL CHECK ( cve_puestos > 0 ),
+    cve_tienda         NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    cve_depto          NUMBER NOT NULL CHECK ( cve_depto > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_empleado__idx ON
+    pf_empleado (
+        cve_empleado
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_empleado ADD CONSTRAINT pk_pf_empleado PRIMARY KEY ( cve_empleado );
+ALTER TABLE pf_empleado ADD CONSTRAINT uk_pf_empleado_rfc UNIQUE ( rfc );
+
+CREATE TABLE pf_empleado_h (
+    cve_empleado_h     NUMBER NOT NULL CHECK ( cve_empleado_h > 0 ),
+    cve_empleado       NUMBER NOT NULL CHECK ( cve_empleado > 0 ),
+    rfc                VARCHAR2(13 CHAR) NOT NULL,
+    fecha_contratacion DATE NOT NULL,
+    cve_persona        NUMBER NOT NULL CHECK ( cve_persona > 0 ),
+    cve_puestos        NUMBER NOT NULL CHECK ( cve_puestos > 0 ),
+    cve_tienda         NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    cve_depto          NUMBER NOT NULL CHECK ( cve_depto > 0 ),
+    modificado_por     VARCHAR2(100 CHAR),
+    modificado_en      DATE,
+    creado_por         VARCHAR2(100 CHAR),
+    creado_en          DATE,
+    accion             VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_empleado_h ADD CONSTRAINT pk_pf_empleado_h PRIMARY KEY ( cve_empleado_h ) USING INDEX TABLESPACE indx;
+
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_empleado
+AFTER INSERT ON pf_empleado
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_empleado_h (cve_empleado, rfc, fecha_contratacion, cve_persona, cve_puestos, cve_tienda, cve_depto, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_empleado, :NEW.rfc, :NEW.fecha_contratacion, :NEW.cve_persona, :NEW.cve_puestos, :NEW.cve_tienda, :NEW.cve_depto, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_empleado
+AFTER UPDATE ON pf_empleado
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_empleado_h (cve_empleado, rfc, fecha_contratacion, cve_persona, cve_puestos, cve_tienda, cve_depto, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_empleado, :NEW.rfc, :NEW.fecha_contratacion, :NEW.cve_persona, :NEW.cve_puestos, :NEW.cve_tienda, :NEW.cve_depto, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_empleado
+AFTER DELETE ON pf_empleado
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_empleado_h (cve_empleado, rfc, fecha_contratacion, cve_persona, cve_puestos, cve_tienda, cve_depto, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_empleado, :OLD.rfc, :OLD.fecha_contratacion, :OLD.cve_persona, :OLD.cve_puestos, :OLD.cve_tienda, :OLD.cve_depto, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+
+CREATE TABLE pf_est_venta (
+    cve_estatus NUMBER NOT NULL CHECK ( cve_estatus > 0 ),
+    descripcion VARCHAR2(50 CHAR) NOT NULL
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_est_venta__idx ON
+    pf_est_venta (
+        cve_estatus
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_est_venta ADD CONSTRAINT pk_pf_est_venta PRIMARY KEY ( cve_estatus );
+
+CREATE TABLE pf_est_venta_h (
+    cve_est_venta_h NUMBER NOT NULL CHECK ( cve_est_venta_h > 0 ),
+    cve_estatus     NUMBER NOT NULL CHECK ( cve_estatus > 0 ),
+    descripcion     VARCHAR2(50 CHAR) NOT NULL,
+    modificado_por  VARCHAR2(100 CHAR),
+    modificado_en   DATE,
+    creado_por      VARCHAR2(100 CHAR),
+    creado_en       DATE,
+    accion          VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_est_venta_h ADD CONSTRAINT pk_pf_est_venta_h PRIMARY KEY ( cve_est_venta_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_est_venta
+AFTER INSERT ON pf_est_venta
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_est_venta_h (cve_estatus, descripcion, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_estatus, :NEW.descripcion, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_est_venta
+AFTER UPDATE ON pf_est_venta
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_est_venta_h (cve_estatus, descripcion, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_estatus, :NEW.descripcion, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_est_venta
+AFTER DELETE ON pf_est_venta
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_est_venta_h (cve_estatus, descripcion, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_estatus, :OLD.descripcion, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_estado (
+    cve_estado    NUMBER NOT NULL CHECK ( cve_estado > 0 ),
+    nombre_estado VARCHAR2(50 CHAR) NOT NULL,
+    cve_pais      NUMBER NOT NULL CHECK ( cve_pais > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_estado__idx ON
+    pf_estado (
+        cve_estado
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_estado ADD CONSTRAINT pk_pf_estado PRIMARY KEY ( cve_estado );
+
+CREATE TABLE pf_estado_h (
+    cve_estado_h   NUMBER NOT NULL CHECK ( cve_estado_h > 0 ),
+    cve_estado     NUMBER NOT NULL CHECK ( cve_estado > 0 ),
+    nombre_estado  VARCHAR2(50 CHAR) NOT NULL,
+    cve_pais       NUMBER NOT NULL CHECK ( cve_pais > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_estado_h ADD CONSTRAINT pk_pf_estado_h PRIMARY KEY ( cve_estado_h ) USING INDEX TABLESPACE indx;
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_estado
+AFTER INSERT ON pf_estado
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_estado_h (cve_estado, nombre_estado, cve_pais, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_estado, :NEW.nombre_estado, :NEW.cve_pais, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_estado
+AFTER UPDATE ON pf_estado
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_estado_h (cve_estado, nombre_estado, cve_pais, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_estado, :NEW.nombre_estado, :NEW.cve_pais, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_estado
+AFTER DELETE ON pf_estado
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_estado_h (cve_estado, nombre_estado, cve_pais, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_estado, :OLD.nombre_estado, :OLD.cve_pais, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+CREATE TABLE pf_inv_tienda (
+    cve_tienda   NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    cve_articulo VARCHAR2(100) NOT NULL,
+    stock_actual NUMBER NOT NULL CHECK ( stock_actual > 0 ),
+    stock_minimo NUMBER NOT NULL CHECK ( stock_minimo > 0 )
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_inv_tienda ADD CONSTRAINT pk_pf_inv_tienda PRIMARY KEY ( cve_tienda,
+                                                                        cve_articulo ) USING INDEX TABLESPACE indx;
+
+CREATE TABLE pf_inv_tienda_h (
+    cve_inv_tienda_h NUMBER NOT NULL CHECK ( cve_inv_tienda_h > 0 ),
+    cve_tienda       NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    cve_articulo     VARCHAR2(100) NOT NULL,
+    stock_actual     NUMBER NOT NULL CHECK ( stock_actual > 0 ),
+    stock_minimo     NUMBER NOT NULL CHECK ( stock_minimo > 0 ),
+    modificado_por   VARCHAR2(100 CHAR),
+    modificado_en    DATE,
+    creado_por       VARCHAR2(100 CHAR),
+    creado_en        DATE,
+    accion           VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_inv_tienda_h ADD CONSTRAINT pk_pf_inv_tienda_h PRIMARY KEY ( cve_inv_tienda_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_inv_tienda
+AFTER INSERT ON pf_inv_tienda
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_inv_tienda_h (cve_tienda, cve_articulo, stock_actual, stock_minimo, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_tienda, :NEW.cve_articulo, :NEW.stock_actual, :NEW.stock_minimo, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_inv_tienda
+AFTER UPDATE ON pf_inv_tienda
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_inv_tienda_h (cve_tienda, cve_articulo, stock_actual, stock_minimo, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_tienda, :NEW.cve_articulo, :NEW.stock_actual, :NEW.stock_minimo, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_inv_tienda
+AFTER DELETE ON pf_inv_tienda
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_inv_tienda_h (cve_tienda, cve_articulo, stock_actual, stock_minimo, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_tienda, :OLD.cve_articulo, :OLD.stock_actual, :OLD.stock_minimo, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_metodo_pago (
+    cve_metodo_pago NUMBER NOT NULL CHECK ( cve_metodo_pago > 0 ),
+    descripcion     VARCHAR2(50 CHAR) NOT NULL
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_metodo_pago__idx ON
+    pf_metodo_pago (
+        cve_metodo_pago
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_metodo_pago ADD CONSTRAINT pk_pf_metodo_pago PRIMARY KEY ( cve_metodo_pago );
+
+CREATE TABLE pf_metodo_pago_h (
+    cve_metodo_pago_h NUMBER NOT NULL CHECK ( cve_metodo_pago_h > 0 ),
+    cve_metodo_pago   NUMBER NOT NULL CHECK ( cve_metodo_pago > 0 ),
+    descripcion       VARCHAR2(50 CHAR) NOT NULL,
+    modificado_por    VARCHAR2(100 CHAR),
+    modificado_en     DATE,
+    creado_por        VARCHAR2(100 CHAR),
+    creado_en         DATE,
+    accion            VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_metodo_pago_h ADD CONSTRAINT pk_pf_metodo_pago_h PRIMARY KEY ( cve_metodo_pago_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_metodo_pago
+AFTER INSERT ON pf_metodo_pago
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_metodo_pago_h (cve_metodo_pago, descripcion, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_metodo_pago, :NEW.descripcion, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_metodo_pago
+AFTER UPDATE ON pf_metodo_pago
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_metodo_pago_h (cve_metodo_pago, descripcion, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_metodo_pago, :NEW.descripcion, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_metodo_pago
+AFTER DELETE ON pf_metodo_pago
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_metodo_pago_h (cve_metodo_pago, descripcion, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_metodo_pago, :OLD.descripcion, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_pais (
+    cve_pais    NUMBER NOT NULL CHECK ( cve_pais > 0 ),
+    nombre_pais VARCHAR2(50 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_pais__idx ON
+    pf_pais (
+        cve_pais
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_pais ADD CONSTRAINT pk_pf_pais PRIMARY KEY ( cve_pais );
+
+CREATE TABLE pf_pais_h (
+    cve_pais_h     NUMBER NOT NULL CHECK ( cve_pais_h > 0 ),
+    cve_pais       NUMBER NOT NULL CHECK ( cve_pais > 0 ),
+    nombre_pais    VARCHAR2(50 CHAR),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_pais_h ADD CONSTRAINT pk_pf_pais_h PRIMARY KEY ( cve_pais_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_pais
+AFTER INSERT ON pf_pais
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_pais_h (cve_pais, nombre_pais, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_pais, :NEW.nombre_pais, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_pais
+AFTER UPDATE ON pf_pais
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_pais_h (cve_pais, nombre_pais, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_pais, :NEW.nombre_pais, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_pais
+AFTER DELETE ON pf_pais
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_pais_h (cve_pais, nombre_pais, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_pais, :OLD.nombre_pais, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_persona (
+    cve_persona   NUMBER NOT NULL CHECK ( cve_persona > 0 ),
+    nombre        VARCHAR2(50 CHAR) NOT NULL,
+    paterno       VARCHAR2(50 CHAR) NOT NULL,
+    materno       VARCHAR2(50 CHAR),
+    cve_direccion NUMBER NOT NULL CHECK ( cve_direccion > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_persona__idx ON
+    pf_persona (
+        cve_persona
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_persona ADD CONSTRAINT pk_pf_persona PRIMARY KEY ( cve_persona );
+
+CREATE TABLE pf_persona_h (
+    cve_persona_h  NUMBER NOT NULL CHECK ( cve_persona_h > 0 ),
+    cve_persona    NUMBER NOT NULL CHECK ( cve_persona > 0 ),
+    nombre         VARCHAR2(50 CHAR) NOT NULL,
+    paterno        VARCHAR2(50 CHAR) NOT NULL,
+    materno        VARCHAR2(50 CHAR),
+    cve_direccion  NUMBER NOT NULL CHECK ( cve_direccion > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_persona_h ADD CONSTRAINT pk_pf_persona_h PRIMARY KEY ( cve_persona_h ) USING INDEX TABLESPACE indx;
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_persona
+AFTER INSERT ON pf_persona
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_persona_h (cve_persona, nombre, paterno, materno, cve_direccion, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_persona, :NEW.nombre, :NEW.paterno, :NEW.materno, :NEW.cve_direccion, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_persona
+AFTER UPDATE ON pf_persona
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_persona_h (cve_persona, nombre, paterno, materno, cve_direccion, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_persona, :NEW.nombre, :NEW.paterno, :NEW.materno, :NEW.cve_direccion, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_persona
+AFTER DELETE ON pf_persona
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_persona_h (cve_persona, nombre, paterno, materno, cve_direccion, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_persona, :OLD.nombre, :OLD.paterno, :OLD.materno, :OLD.cve_direccion, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_puestos (
+    cve_puestos   NUMBER NOT NULL CHECK ( cve_puestos > 0 ),
+    nombre_puesto VARCHAR2(50 CHAR) NOT NULL,
+    salario       NUMBER NOT NULL CHECK ( salario > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_puestos__idx ON
+    pf_puestos (
+        cve_puestos
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_puestos ADD CONSTRAINT pk_pf_puestos PRIMARY KEY ( cve_puestos );
+
+CREATE TABLE pf_puestos_h (
+    cve_puestos_h  NUMBER NOT NULL CHECK ( cve_puestos_h > 0 ),
+    cve_puestos    NUMBER NOT NULL CHECK ( cve_puestos > 0 ),
+    nombre_puesto  VARCHAR2(50 CHAR) NOT NULL,
+    salario        NUMBER NOT NULL CHECK ( salario > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_puestos_h ADD CONSTRAINT pk_pf_puestos_h PRIMARY KEY ( cve_puestos_h ) USING INDEX TABLESPACE indx;
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_puestos
+AFTER INSERT ON pf_puestos
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_puestos_h (cve_puestos, nombre_puesto, salario, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_puestos, :NEW.nombre_puesto, :NEW.salario, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_puestos
+AFTER UPDATE ON pf_puestos
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_puestos_h (cve_puestos, nombre_puesto, salario, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_puestos, :NEW.nombre_puesto, :NEW.salario, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_puestos
+AFTER DELETE ON pf_puestos
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_puestos_h (cve_puestos, nombre_puesto, salario, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_puestos, :OLD.nombre_puesto, :OLD.salario, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_telefono (
+    cve_telefono NUMBER NOT NULL CHECK ( cve_telefono > 0 ),
+    lada         VARCHAR2(5 CHAR),
+    numero       VARCHAR2(11 CHAR) NOT NULL,
+    tipo         VARCHAR2(50 CHAR) NOT NULL,
+    cve_persona  NUMBER NOT NULL CHECK ( cve_persona > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_telefono__idx ON
+    pf_telefono (
+        cve_telefono
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_telefono ADD CONSTRAINT pk_pf_telefono PRIMARY KEY ( cve_telefono );
+
+CREATE TABLE pf_telefono_h (
+    cve_telefono_h NUMBER NOT NULL CHECK ( cve_telefono_h > 0 ),
+    cve_telefono   NUMBER NOT NULL CHECK ( cve_telefono > 0 ),
+    lada           VARCHAR2(5 CHAR),
+    numero         VARCHAR2(11 CHAR) NOT NULL,
+    tipo           VARCHAR2(50 CHAR) NOT NULL,
+    cve_persona    NUMBER NOT NULL CHECK ( cve_persona > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_telefono_h ADD CONSTRAINT pk_pf_telefono_h PRIMARY KEY ( cve_telefono_h ) USING INDEX TABLESPACE indx;
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_telefono
+AFTER INSERT ON pf_telefono
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_telefono_h (cve_telefono, lada, numero, tipo, cve_persona, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_telefono, :NEW.lada, :NEW.numero, :NEW.tipo, :NEW.cve_persona, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_telefono
+AFTER UPDATE ON pf_telefono
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_telefono_h (cve_telefono, lada, numero, tipo, cve_persona, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_telefono, :NEW.lada, :NEW.numero, :NEW.tipo, :NEW.cve_persona, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_telefono
+AFTER DELETE ON pf_telefono
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_telefono_h (cve_telefono, lada, numero, tipo, cve_persona, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_telefono, :OLD.lada, :OLD.numero, :OLD.tipo, :OLD.cve_persona, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_tienda (
+    cve_tienda    NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    nombre_tienda VARCHAR2(50 CHAR) NOT NULL,
+    cve_direccion NUMBER NOT NULL CHECK ( cve_direccion > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_tienda__idx ON
+    pf_tienda (
+        cve_tienda
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_tienda ADD CONSTRAINT pk_pf_tienda PRIMARY KEY ( cve_tienda );
+
+
+CREATE TABLE pf_tienda_depto (
+    cve_tienda   NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    cve_depto    NUMBER NOT NULL CHECK ( cve_depto > 0 ),
+    nombre_depto VARCHAR2(50 CHAR) NOT NULL
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_tienda_depto ADD CONSTRAINT pk_pf_tienda_depto PRIMARY KEY ( cve_tienda, cve_depto ) USING INDEX TABLESPACE indx;
+
+CREATE TABLE pf_tienda_depto_h (
+    cve_tienda_depto_h NUMBER NOT NULL CHECK ( cve_tienda_depto_h > 0 ),
+    cve_tienda         NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    cve_depto          NUMBER NOT NULL CHECK ( cve_depto > 0 ),
+    nombre_depto       VARCHAR2(50 CHAR) NOT NULL,
+    modificado_por     VARCHAR2(100 CHAR),
+    modificado_en      DATE,
+    creado_por         VARCHAR2(100 CHAR),
+    creado_en          DATE,
+    accion             VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_tienda_depto_h ADD CONSTRAINT pk_pf_tienda_depto_h PRIMARY KEY ( cve_tienda_depto_h ) USING INDEX TABLESPACE indx;
+
+CREATE TABLE pf_tienda_h (
+    cve_tienda_h   NUMBER NOT NULL CHECK ( cve_tienda_h > 0 ),
+    cve_tienda     NUMBER NOT NULL CHECK ( cve_tienda > 0 ),
+    nombre_tienda  VARCHAR2(50 CHAR) NOT NULL,
+    cve_direccion  NUMBER NOT NULL CHECK ( cve_direccion > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_tienda_h ADD CONSTRAINT pk_pf_tienda_h PRIMARY KEY ( cve_tienda_h ) USING INDEX TABLESPACE indx;
+
+
+CREATE SEQUENCE pf_tienda_h_cve_tienda_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_tienda_h_cve_tienda_h_trg BEFORE
+    INSERT ON pf_tienda_h
+    FOR EACH ROW
+    WHEN ( new.cve_tienda_h IS NULL )
+BEGIN
+    :new.cve_tienda_h := pf_tienda_h_cve_tienda_h_seq.nextval;
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_tienda
+AFTER INSERT ON pf_tienda
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tienda_h (cve_tienda, nombre_tienda, cve_direccion, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_tienda, :NEW.nombre_tienda, :NEW.cve_direccion, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_tienda
+AFTER UPDATE ON pf_tienda
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tienda_h (cve_tienda, nombre_tienda, cve_direccion, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_tienda, :NEW.nombre_tienda, :NEW.cve_direccion, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_tienda
+AFTER DELETE ON pf_tienda
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tienda_h (cve_tienda, nombre_tienda, cve_direccion, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_tienda, :OLD.nombre_tienda, :OLD.cve_direccion, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_tienda_depto
+AFTER INSERT ON pf_tienda_depto
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tienda_depto_h (cve_tienda, cve_depto, nombre_depto, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_tienda, :NEW.cve_depto, :NEW.nombre_depto, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_tienda_depto
+AFTER UPDATE ON pf_tienda_depto
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tienda_depto_h (cve_tienda, cve_depto, nombre_depto, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_tienda, :NEW.cve_depto, :NEW.nombre_depto, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_tienda_depto
+AFTER DELETE ON pf_tienda_depto
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tienda_depto_h (cve_tienda, cve_depto, nombre_depto, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_tienda, :OLD.cve_depto, :OLD.nombre_depto, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+
+
+CREATE TABLE pf_tipo_cliente (
+    cve_tipo_cliente NUMBER NOT NULL CHECK ( cve_tipo_cliente > 0 ),
+    descripcion      NUMBER NOT NULL CHECK ( descripcion > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_tipo_cliente__idx ON
+    pf_tipo_cliente (
+        cve_tipo_cliente
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_tipo_cliente ADD CONSTRAINT pk_pf_tipo_cliente PRIMARY KEY ( cve_tipo_cliente );
+
+CREATE TABLE pf_tipo_cliente_h (
+    cve_tipo_cliente_h NUMBER NOT NULL CHECK ( cve_tipo_cliente_h > 0 ),
+    cve_tipo_cliente   NUMBER NOT NULL CHECK ( cve_tipo_cliente > 0 ),
+    descripcion        NUMBER NOT NULL CHECK ( descripcion > 0 ),
+    modificado_por     VARCHAR2(100 CHAR),
+    modificado_en      DATE,
+    creado_por         VARCHAR2(100 CHAR),
+    creado_en          DATE,
+    accion             VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_tipo_cliente_h ADD CONSTRAINT pk_pf_tipo_cliente_h PRIMARY KEY ( cve_tipo_cliente_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_tipo_cliente
+AFTER INSERT ON pf_tipo_cliente
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tipo_cliente_h (cve_tipo_cliente, descripcion, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_tipo_cliente, :NEW.descripcion, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_tipo_cliente
+AFTER UPDATE ON pf_tipo_cliente
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tipo_cliente_h (cve_tipo_cliente, descripcion, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_tipo_cliente, :NEW.descripcion, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_tipo_cliente
+AFTER DELETE ON pf_tipo_cliente
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_tipo_cliente_h (cve_tipo_cliente, descripcion, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_tipo_cliente, :OLD.descripcion, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_turno_caja (
+    cve_turno_caja     NUMBER NOT NULL CHECK ( cve_turno_caja > 0 ),
+    fecha_inicio_turno DATE NOT NULL,
+    monto_caja         NUMBER NOT NULL CHECK ( monto_caja > 0 ),
+    cve_caja           NUMBER NOT NULL CHECK ( cve_caja > 0 ),
+    cve_empleado       NUMBER NOT NULL CHECK ( cve_empleado > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_turno_caja__idx ON
+    pf_turno_caja (
+        cve_turno_caja
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_turno_caja ADD CONSTRAINT pk_pf_turno_caja PRIMARY KEY ( cve_turno_caja );
+
+CREATE TABLE pf_turno_caja_h (
+    cve_turno_caja_h   NUMBER NOT NULL CHECK ( cve_turno_caja_h > 0 ),
+    cve_turno_caja     NUMBER NOT NULL CHECK ( cve_turno_caja > 0 ),
+    fecha_inicio_turno DATE NOT NULL,
+    monto_caja         NUMBER NOT NULL CHECK ( monto_caja > 0 ),
+    cve_caja           NUMBER NOT NULL CHECK ( cve_caja > 0 ),
+    cve_empleado       NUMBER NOT NULL CHECK ( cve_empleado > 0 ),
+    modificado_por     VARCHAR2(100 CHAR),
+    modificado_en      DATE,
+    creado_por         VARCHAR2(100 CHAR),
+    creado_en          DATE,
+    accion             VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_turno_caja_h ADD CONSTRAINT pk_pf_turno_caja_h PRIMARY KEY ( cve_turno_caja_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_turno_caja
+AFTER INSERT ON pf_turno_caja
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_turno_caja_h (cve_turno_caja, fecha_inicio_turno, monto_caja, cve_caja, cve_empleado, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_turno_caja, :NEW.fecha_inicio_turno, :NEW.monto_caja, :NEW.cve_caja, :NEW.cve_empleado, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_turno_caja
+AFTER UPDATE ON pf_turno_caja
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_turno_caja_h (cve_turno_caja, fecha_inicio_turno, monto_caja, cve_caja, cve_empleado, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_turno_caja, :NEW.fecha_inicio_turno, :NEW.monto_caja, :NEW.cve_caja, :NEW.cve_empleado, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_turno_caja
+AFTER DELETE ON pf_turno_caja
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_turno_caja_h (cve_turno_caja, fecha_inicio_turno, monto_caja, cve_caja, cve_empleado, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_turno_caja, :OLD.fecha_inicio_turno, :OLD.monto_caja, :OLD.cve_caja, :OLD.cve_empleado, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+CREATE TABLE pf_vent_art (
+    cve_articulo   VARCHAR2(100) NOT NULL,
+    cve_venta      NUMBER NOT NULL CHECK ( cve_venta > 0 ),
+    cantidad       NUMBER NOT NULL CHECK ( cantidad > 0 ),
+    precio_vendido NUMBER NOT NULL CHECK ( precio_vendido > 0 )
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_vent_art ADD CONSTRAINT pk_pf_vent_art PRIMARY KEY ( cve_articulo,
+                                                                    cve_venta ) USING INDEX TABLESPACE indx;
+
+CREATE TABLE pf_vent_art_h (
+    cve_vent_art_h NUMBER NOT NULL CHECK ( cve_vent_art_h > 0 ),
+    cve_articulo   VARCHAR2(100) NOT NULL,
+    cve_venta      NUMBER NOT NULL CHECK ( cve_venta > 0 ),
+    cantidad       NUMBER NOT NULL CHECK ( cantidad > 0 ),
+    precio_vendido NUMBER NOT NULL CHECK ( precio_vendido > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_vent_art_h ADD CONSTRAINT pk_pf_vent_art_h PRIMARY KEY ( cve_vent_art_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_vent_art
+AFTER INSERT ON pf_vent_art
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_vent_art_h (cve_articulo, cve_venta, cantidad, precio_vendido, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_articulo, :NEW.cve_venta, :NEW.cantidad, :NEW.precio_vendido, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_vent_art
+AFTER UPDATE ON pf_vent_art
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_vent_art_h (cve_articulo, cve_venta, cantidad, precio_vendido, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_articulo, :NEW.cve_venta, :NEW.cantidad, :NEW.precio_vendido, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_vent_art
+AFTER DELETE ON pf_vent_art
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_vent_art_h (cve_articulo, cve_venta, cantidad, precio_vendido, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_articulo, :OLD.cve_venta, :OLD.cantidad, :OLD.precio_vendido, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_vent_met (
+    cve_venta       NUMBER NOT NULL CHECK ( cve_venta > 0 ),
+    cve_metodo_pago NUMBER NOT NULL CHECK ( cve_metodo_pago > 0 )
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_vent_met ADD CONSTRAINT pk_pf_vent_met PRIMARY KEY ( cve_venta,
+                                                                    cve_metodo_pago ) USING INDEX TABLESPACE indx;
+
+CREATE TABLE pf_vent_met_h (
+    cve_vent_met_h  NUMBER NOT NULL CHECK ( cve_vent_met_h > 0 ),
+    cve_venta       NUMBER NOT NULL CHECK ( cve_venta > 0 ),
+    cve_metodo_pago NUMBER NOT NULL CHECK ( cve_metodo_pago > 0 ),
+    modificado_por  VARCHAR2(100 CHAR),
+    modificado_en   DATE,
+    creado_por      VARCHAR2(100 CHAR),
+    creado_en       DATE,
+    accion          VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_vent_met_h ADD CONSTRAINT pk_pf_vent_met_h PRIMARY KEY ( cve_vent_met_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_vent_met
+AFTER INSERT ON pf_vent_met
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_vent_met_h (cve_venta, cve_metodo_pago, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_venta, :NEW.cve_metodo_pago, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_vent_met
+AFTER UPDATE ON pf_vent_met
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_vent_met_h (cve_venta, cve_metodo_pago, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_venta, :NEW.cve_metodo_pago, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_vent_met
+AFTER DELETE ON pf_vent_met
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_vent_met_h (cve_venta, cve_metodo_pago, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_venta, :OLD.cve_metodo_pago, USER, SYSDATE, 'DELETE');
+END;
+/
+
+CREATE TABLE pf_venta (
+    cve_venta     NUMBER NOT NULL CHECK ( cve_venta > 0 ),
+    fecha_venta   DATE NOT NULL,
+    cve_cliente   NUMBER NOT NULL CHECK ( cve_cliente > 0 ),
+    cve_empleado  NUMBER NOT NULL CHECK ( cve_empleado > 0 ),
+    cve_caja      NUMBER NOT NULL CHECK ( cve_caja > 0 ),
+    cve_estatus   NUMBER NOT NULL CHECK ( cve_estatus > 0 ),
+    cve_descuento NUMBER NOT NULL CHECK ( cve_descuento > 0 )
+)
+TABLESPACE datos LOGGING;
+
+CREATE INDEX pf_venta__idx ON
+    pf_venta (
+        cve_venta
+    ASC )
+        TABLESPACE indx LOGGING;
+
+ALTER TABLE pf_venta ADD CONSTRAINT pk_pf_venta PRIMARY KEY ( cve_venta );
+
+CREATE TABLE pf_venta_h (
+    cve_venta_h    NUMBER NOT NULL CHECK ( cve_venta_h > 0 ),
+    cve_venta      NUMBER NOT NULL CHECK ( cve_venta > 0 ),
+    fecha_venta    DATE NOT NULL,
+    cve_cliente    NUMBER NOT NULL CHECK ( cve_cliente > 0 ),
+    cve_empleado   NUMBER NOT NULL CHECK ( cve_empleado > 0 ),
+    cve_caja       NUMBER NOT NULL CHECK ( cve_caja > 0 ),
+    cve_estatus    NUMBER NOT NULL CHECK ( cve_estatus > 0 ),
+    cve_descuento  NUMBER NOT NULL CHECK ( cve_descuento > 0 ),
+    modificado_por VARCHAR2(100 CHAR),
+    modificado_en  DATE,
+    creado_por     VARCHAR2(100 CHAR),
+    creado_en      DATE,
+    accion         VARCHAR2(12 CHAR)
+)
+TABLESPACE datos LOGGING;
+
+ALTER TABLE pf_venta_h ADD CONSTRAINT pk_pf_venta_h PRIMARY KEY ( cve_venta_h ) USING INDEX TABLESPACE indx;
+
+CREATE OR REPLACE TRIGGER trg_ins_pf_venta
+AFTER INSERT ON pf_venta
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_venta_h (cve_venta, fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento, creado_por, creado_en, accion)
+    VALUES (:NEW.cve_venta, :NEW.fecha_venta, :NEW.cve_cliente, :NEW.cve_empleado, :NEW.cve_caja, :NEW.cve_estatus, :NEW.cve_descuento, USER, SYSDATE, 'INSERT');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_upd_pf_venta
+AFTER UPDATE ON pf_venta
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_venta_h (cve_venta, fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento, modificado_por, modificado_en, accion)
+    VALUES (:NEW.cve_venta, :NEW.fecha_venta, :NEW.cve_cliente, :NEW.cve_empleado, :NEW.cve_caja, :NEW.cve_estatus, :NEW.cve_descuento, USER, SYSDATE, 'UPDATE');
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_del_pf_venta
+AFTER DELETE ON pf_venta
+FOR EACH ROW
+BEGIN
+    INSERT INTO pf_venta_h (cve_venta, fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento, modificado_por, modificado_en, accion)
+    VALUES (:OLD.cve_venta, :OLD.fecha_venta, :OLD.cve_cliente, :OLD.cve_empleado, :OLD.cve_caja, :OLD.cve_estatus, :OLD.cve_descuento, USER, SYSDATE, 'DELETE');
+END;
+/
+
+
+ALTER TABLE pf_devolucion
+    ADD CONSTRAINT fk_pf_articulo_pf_devolucion FOREIGN KEY ( cve_articulo )
+        REFERENCES pf_articulo ( cve_articulo )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_inv_tienda
+    ADD CONSTRAINT fk_pf_articulo_pf_inv_tienda FOREIGN KEY ( cve_articulo )
+        REFERENCES pf_articulo ( cve_articulo )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_vent_art
+    ADD CONSTRAINT fk_pf_articulo_pf_vent_art FOREIGN KEY ( cve_articulo )
+        REFERENCES pf_articulo ( cve_articulo )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_turno_caja
+    ADD CONSTRAINT fk_pf_cajas_reg_pf_turno_caja FOREIGN KEY ( cve_caja )
+        REFERENCES pf_cajas_reg ( cve_caja )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_venta
+    ADD CONSTRAINT fk_pf_cajas_reg_pf_venta FOREIGN KEY ( cve_caja )
+        REFERENCES pf_cajas_reg ( cve_caja )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_direccion
+    ADD CONSTRAINT fk_pf_ciudad_pf_direccion FOREIGN KEY ( cve_ciudad )
+        REFERENCES pf_ciudad ( cve_ciudad )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_venta
+    ADD CONSTRAINT fk_pf_cliente_pf_venta FOREIGN KEY ( cve_cliente )
+        REFERENCES pf_cliente ( cve_cliente )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_empleado
+    ADD CONSTRAINT fk_pf_depto_pf_empleado FOREIGN KEY ( cve_depto )
+        REFERENCES pf_depto ( cve_depto )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_tienda_depto
+    ADD CONSTRAINT fk_pf_depto_pf_tienda_depto FOREIGN KEY ( cve_depto )
+        REFERENCES pf_depto ( cve_depto )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_venta
+    ADD CONSTRAINT fk_pf_descuento_pf_venta FOREIGN KEY ( cve_descuento )
+        REFERENCES pf_descuento ( cve_descuento )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_persona
+    ADD CONSTRAINT fk_pf_direccion_pf_persona FOREIGN KEY ( cve_direccion )
+        REFERENCES pf_direccion ( cve_direccion )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_tienda
+    ADD CONSTRAINT fk_pf_direccion_pf_tienda FOREIGN KEY ( cve_direccion )
+        REFERENCES pf_direccion ( cve_direccion )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_turno_caja
+    ADD CONSTRAINT fk_pf_empleado_pf_turno_caja FOREIGN KEY ( cve_empleado )
+        REFERENCES pf_empleado ( cve_empleado )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_venta
+    ADD CONSTRAINT fk_pf_empleado_pf_venta FOREIGN KEY ( cve_empleado )
+        REFERENCES pf_empleado ( cve_empleado )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_venta
+    ADD CONSTRAINT fk_pf_est_venta_pf_venta FOREIGN KEY ( cve_estatus )
+        REFERENCES pf_est_venta ( cve_estatus )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_ciudad
+    ADD CONSTRAINT fk_pf_estado_pf_ciudad FOREIGN KEY ( cve_estado )
+        REFERENCES pf_estado ( cve_estado )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_vent_met
+    ADD CONSTRAINT fk_pf_metodo_pago_pf_vent_met FOREIGN KEY ( cve_metodo_pago )
+        REFERENCES pf_metodo_pago ( cve_metodo_pago )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_estado
+    ADD CONSTRAINT fk_pf_pais_pf_estado FOREIGN KEY ( cve_pais )
+        REFERENCES pf_pais ( cve_pais )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_correo
+    ADD CONSTRAINT fk_pf_persona_pf_correo FOREIGN KEY ( cve_persona )
+        REFERENCES pf_persona ( cve_persona )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_cliente
+    ADD CONSTRAINT fk_pf_persona_pf_cliente FOREIGN KEY ( cve_persona )
+        REFERENCES pf_persona ( cve_persona )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_empleado
+    ADD CONSTRAINT fk_pf_persona_pf_empleado FOREIGN KEY ( cve_persona )
+        REFERENCES pf_persona ( cve_persona )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_telefono
+    ADD CONSTRAINT fk_pf_persona_pf_telefono FOREIGN KEY ( cve_persona )
+        REFERENCES pf_persona ( cve_persona )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_empleado
+    ADD CONSTRAINT fk_pf_puestos_pf_empleado FOREIGN KEY ( cve_puestos )
+        REFERENCES pf_puestos ( cve_puestos )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_cajas_reg
+    ADD CONSTRAINT fk_pf_tienda_pf_cajas_reg FOREIGN KEY ( cve_tienda )
+        REFERENCES pf_tienda ( cve_tienda )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_empleado
+    ADD CONSTRAINT fk_pf_tienda_pf_empleado FOREIGN KEY ( cve_tienda )
+        REFERENCES pf_tienda ( cve_tienda )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_inv_tienda
+    ADD CONSTRAINT fk_pf_tienda_pf_inv_tienda FOREIGN KEY ( cve_tienda )
+        REFERENCES pf_tienda ( cve_tienda )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_tienda_depto
+    ADD CONSTRAINT fk_pf_tienda_pf_tienda_depto FOREIGN KEY ( cve_tienda )
+        REFERENCES pf_tienda ( cve_tienda )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_cliente
+    ADD CONSTRAINT fk_pf_tipo_cliente_pf_cliente FOREIGN KEY ( cve_tipo_cliente )
+        REFERENCES pf_tipo_cliente ( cve_tipo_cliente )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_devolucion
+    ADD CONSTRAINT fk_pf_venta_pf_devolucion FOREIGN KEY ( cve_venta )
+        REFERENCES pf_venta ( cve_venta )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_vent_art
+    ADD CONSTRAINT fk_pf_venta_pf_vent_art FOREIGN KEY ( cve_venta )
+        REFERENCES pf_venta ( cve_venta )
+    NOT DEFERRABLE;
+
+ALTER TABLE pf_vent_met
+    ADD CONSTRAINT fk_pf_venta_pf_vent_met FOREIGN KEY ( cve_venta )
+        REFERENCES pf_venta ( cve_venta )
+    NOT DEFERRABLE;
+
+CREATE OR REPLACE VIEW Cierre_Caja ( cve_turno_caja, cve_caja, nombre_tienda, cajero, fecha_inicio_turno, monto_inicial_efectivo ) AS
+SELECT
+    tc.cve_turno_caja,
+    c.cve_caja,
+    t.nombre_tienda,
+    p.nombre AS cajero,
+    tc.fecha_inicio_turno,
+    tc.monto_caja
+FROM
+    PF_Turno_Caja tc
+JOIN
+    PF_Cajas_Reg c ON tc.cve_caja = c.cve_caja
+JOIN
+    PF_Tienda t ON c.cve_tienda = t.cve_tienda
+JOIN
+    PF_Empleado e ON tc.cve_empleado = e.cve_empleado
+JOIN
+    PF_Persona p ON e.cve_persona = p.cve_persona 
+;
+
+CREATE OR REPLACE VIEW Ticket ( cve_venta, fecha_venta, nombre_cliente, apellido_cliente, estatus, id_producto_nosql, cantidad, precio_vendido ) AS
+SELECT 
+    v.cve_venta, 
+    v.fecha_venta,
+    p.nombre AS nombre_cliente,
+    p.paterno AS apellido_cliente,
+    e.descripcion AS estatus,
+    va.cve_articulo AS id_producto_nosql, 
+    va.cantidad,
+    va.precio_vendido
+FROM 
+    PF_Venta v 
+JOIN 
+    PF_Vent_Art va ON v.cve_venta = va.cve_venta 
+JOIN 
+    PF_Cliente cli ON v.cve_cliente = cli.cve_cliente
+JOIN 
+    PF_Persona p ON cli.cve_persona = p.cve_persona
+JOIN 
+    PF_Est_Venta e ON v.cve_estatus = e.cve_estatus 
+;
+
+CREATE SEQUENCE pf_articulo_cve_articulo_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_articulo_cve_articulo_trg BEFORE
+    INSERT ON pf_articulo
+    FOR EACH ROW
+    WHEN ( new.cve_articulo IS NULL )
+BEGIN
+    :new.cve_articulo := pf_articulo_cve_articulo_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_articulo_h_cve_articulo_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_articulo_h_cve_articulo_h BEFORE
+    INSERT ON pf_articulo_h
+    FOR EACH ROW
+    WHEN ( new.cve_articulo_h IS NULL )
+BEGIN
+    :new.cve_articulo_h := pf_articulo_h_cve_articulo_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_cajas_reg_cve_caja_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_cajas_reg_cve_caja_trg BEFORE
+    INSERT ON pf_cajas_reg
+    FOR EACH ROW
+    WHEN ( new.cve_caja IS NULL )
+BEGIN
+    :new.cve_caja := pf_cajas_reg_cve_caja_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_cajas_reg_h_cve_cajas_reg_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_cajas_reg_h_cve_cajas_reg_h BEFORE
+    INSERT ON pf_cajas_reg_h
+    FOR EACH ROW
+    WHEN ( new.cve_cajas_reg_h IS NULL )
+BEGIN
+    :new.cve_cajas_reg_h := pf_cajas_reg_h_cve_cajas_reg_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_ciudad_cve_ciudad_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_ciudad_cve_ciudad_trg BEFORE
+    INSERT ON pf_ciudad
+    FOR EACH ROW
+    WHEN ( new.cve_ciudad IS NULL )
+BEGIN
+    :new.cve_ciudad := pf_ciudad_cve_ciudad_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_ciudad_h_cve_ciudad_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_ciudad_h_cve_ciudad_h_trg BEFORE
+    INSERT ON pf_ciudad_h
+    FOR EACH ROW
+    WHEN ( new.cve_ciudad_h IS NULL )
+BEGIN
+    :new.cve_ciudad_h := pf_ciudad_h_cve_ciudad_h_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_cliente_cve_cliente_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_cliente_cve_cliente_trg BEFORE
+    INSERT ON pf_cliente
+    FOR EACH ROW
+    WHEN ( new.cve_cliente IS NULL )
+BEGIN
+    :new.cve_cliente := pf_cliente_cve_cliente_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_cliente_h_cve_cliente_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_cliente_h_cve_cliente_h_trg BEFORE
+    INSERT ON pf_cliente_h
+    FOR EACH ROW
+    WHEN ( new.cve_cliente_h IS NULL )
+BEGIN
+    :new.cve_cliente_h := pf_cliente_h_cve_cliente_h_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_correo_cve_correo_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_correo_cve_correo_trg BEFORE
+    INSERT ON pf_correo
+    FOR EACH ROW
+    WHEN ( new.cve_correo IS NULL )
+BEGIN
+    :new.cve_correo := pf_correo_cve_correo_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_correo_h_cve_correo_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_correo_h_cve_correo_h_trg BEFORE
+    INSERT ON pf_correo_h
+    FOR EACH ROW
+    WHEN ( new.cve_correo_h IS NULL )
+BEGIN
+    :new.cve_correo_h := pf_correo_h_cve_correo_h_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_depto_cve_depto_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_depto_cve_depto_trg BEFORE
+    INSERT ON pf_depto
+    FOR EACH ROW
+    WHEN ( new.cve_depto IS NULL )
+BEGIN
+    :new.cve_depto := pf_depto_cve_depto_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_depto_h_cve_depto_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_depto_h_cve_depto_h_trg BEFORE
+    INSERT ON pf_depto_h
+    FOR EACH ROW
+    WHEN ( new.cve_depto_h IS NULL )
+BEGIN
+    :new.cve_depto_h := pf_depto_h_cve_depto_h_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_descuento_cve_descuento_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_descuento_cve_descuento_trg BEFORE
+    INSERT ON pf_descuento
+    FOR EACH ROW
+    WHEN ( new.cve_descuento IS NULL )
+BEGIN
+    :new.cve_descuento := pf_descuento_cve_descuento_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_descuento_h_cve_descuento_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_descuento_h_cve_descuento_h BEFORE
+    INSERT ON pf_descuento_h
+    FOR EACH ROW
+    WHEN ( new.cve_descuento_h IS NULL )
+BEGIN
+    :new.cve_descuento_h := pf_descuento_h_cve_descuento_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_devolucion_cve_devolucion START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_devolucion_cve_devolucion BEFORE
+    INSERT ON pf_devolucion
+    FOR EACH ROW
+    WHEN ( new.cve_devolucion IS NULL )
+BEGIN
+    :new.cve_devolucion := pf_devolucion_cve_devolucion.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_devolucion_h_cve_devolucion START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_devolucion_h_cve_devolucion BEFORE
+    INSERT ON pf_devolucion_h
+    FOR EACH ROW
+    WHEN ( new.cve_devolucion_h IS NULL )
+BEGIN
+    :new.cve_devolucion_h := pf_devolucion_h_cve_devolucion.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_direccion_cve_direccion_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_direccion_cve_direccion_trg BEFORE
+    INSERT ON pf_direccion
+    FOR EACH ROW
+    WHEN ( new.cve_direccion IS NULL )
+BEGIN
+    :new.cve_direccion := pf_direccion_cve_direccion_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_direccion_h_cve_direccion_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_direccion_h_cve_direccion_h BEFORE
+    INSERT ON pf_direccion_h
+    FOR EACH ROW
+    WHEN ( new.cve_direccion_h IS NULL )
+BEGIN
+    :new.cve_direccion_h := pf_direccion_h_cve_direccion_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_empleado_cve_empleado_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_empleado_cve_empleado_trg BEFORE
+    INSERT ON pf_empleado
+    FOR EACH ROW
+    WHEN ( new.cve_empleado IS NULL )
+BEGIN
+    :new.cve_empleado := pf_empleado_cve_empleado_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_empleado_h_cve_empleado_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_empleado_h_cve_empleado_h BEFORE
+    INSERT ON pf_empleado_h
+    FOR EACH ROW
+    WHEN ( new.cve_empleado_h IS NULL )
+BEGIN
+    :new.cve_empleado_h := pf_empleado_h_cve_empleado_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_est_venta_cve_estatus_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_est_venta_cve_estatus_trg BEFORE
+    INSERT ON pf_est_venta
+    FOR EACH ROW
+    WHEN ( new.cve_estatus IS NULL )
+BEGIN
+    :new.cve_estatus := pf_est_venta_cve_estatus_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_est_venta_h_cve_est_venta_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_est_venta_h_cve_est_venta_h BEFORE
+    INSERT ON pf_est_venta_h
+    FOR EACH ROW
+    WHEN ( new.cve_est_venta_h IS NULL )
+BEGIN
+    :new.cve_est_venta_h := pf_est_venta_h_cve_est_venta_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_estado_cve_estado_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_estado_cve_estado_trg BEFORE
+    INSERT ON pf_estado
+    FOR EACH ROW
+    WHEN ( new.cve_estado IS NULL )
+BEGIN
+    :new.cve_estado := pf_estado_cve_estado_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_estado_h_cve_estado_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_estado_h_cve_estado_h_trg BEFORE
+    INSERT ON pf_estado_h
+    FOR EACH ROW
+    WHEN ( new.cve_estado_h IS NULL )
+BEGIN
+    :new.cve_estado_h := pf_estado_h_cve_estado_h_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_inv_tienda_h_cve_inv_tienda START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_inv_tienda_h_cve_inv_tienda BEFORE
+    INSERT ON pf_inv_tienda_h
+    FOR EACH ROW
+    WHEN ( new.cve_inv_tienda_h IS NULL )
+BEGIN
+    :new.cve_inv_tienda_h := pf_inv_tienda_h_cve_inv_tienda.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_metodo_pago_cve_metodo_pago START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_metodo_pago_cve_metodo_pago BEFORE
+    INSERT ON pf_metodo_pago
+    FOR EACH ROW
+    WHEN ( new.cve_metodo_pago IS NULL )
+BEGIN
+    :new.cve_metodo_pago := pf_metodo_pago_cve_metodo_pago.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_metodo_pago_h_cve_metodo_pa START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_metodo_pago_h_cve_metodo_pa BEFORE
+    INSERT ON pf_metodo_pago_h
+    FOR EACH ROW
+    WHEN ( new.cve_metodo_pago_h IS NULL )
+BEGIN
+    :new.cve_metodo_pago_h := pf_metodo_pago_h_cve_metodo_pa.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_pais_cve_pais_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_pais_cve_pais_trg BEFORE
+    INSERT ON pf_pais
+    FOR EACH ROW
+    WHEN ( new.cve_pais IS NULL )
+BEGIN
+    :new.cve_pais := pf_pais_cve_pais_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_pais_h_cve_pais_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_pais_h_cve_pais_h_trg BEFORE
+    INSERT ON pf_pais_h
+    FOR EACH ROW
+    WHEN ( new.cve_pais_h IS NULL )
+BEGIN
+    :new.cve_pais_h := pf_pais_h_cve_pais_h_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_persona_cve_persona_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_persona_cve_persona_trg BEFORE
+    INSERT ON pf_persona
+    FOR EACH ROW
+    WHEN ( new.cve_persona IS NULL )
+BEGIN
+    :new.cve_persona := pf_persona_cve_persona_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_persona_h_cve_persona_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_persona_h_cve_persona_h_trg BEFORE
+    INSERT ON pf_persona_h
+    FOR EACH ROW
+    WHEN ( new.cve_persona_h IS NULL )
+BEGIN
+    :new.cve_persona_h := pf_persona_h_cve_persona_h_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_puestos_cve_puestos_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_puestos_cve_puestos_trg BEFORE
+    INSERT ON pf_puestos
+    FOR EACH ROW
+    WHEN ( new.cve_puestos IS NULL )
+BEGIN
+    :new.cve_puestos := pf_puestos_cve_puestos_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_puestos_h_cve_puestos_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_puestos_h_cve_puestos_h_trg BEFORE
+    INSERT ON pf_puestos_h
+    FOR EACH ROW
+    WHEN ( new.cve_puestos_h IS NULL )
+BEGIN
+    :new.cve_puestos_h := pf_puestos_h_cve_puestos_h_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_telefono_cve_telefono_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_telefono_cve_telefono_trg BEFORE
+    INSERT ON pf_telefono
+    FOR EACH ROW
+    WHEN ( new.cve_telefono IS NULL )
+BEGIN
+    :new.cve_telefono := pf_telefono_cve_telefono_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_telefono_h_cve_telefono_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_telefono_h_cve_telefono_h BEFORE
+    INSERT ON pf_telefono_h
+    FOR EACH ROW
+    WHEN ( new.cve_telefono_h IS NULL )
+BEGIN
+    :new.cve_telefono_h := pf_telefono_h_cve_telefono_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_tienda_cve_tienda_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_tienda_cve_tienda_trg BEFORE
+    INSERT ON pf_tienda
+    FOR EACH ROW
+    WHEN ( new.cve_tienda IS NULL )
+BEGIN
+    :new.cve_tienda := pf_tienda_cve_tienda_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_tienda_depto_h_cve_tienda_d START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_tienda_depto_h_cve_tienda_d BEFORE
+    INSERT ON pf_tienda_depto_h
+    FOR EACH ROW
+    WHEN ( new.cve_tienda_depto_h IS NULL )
+BEGIN
+    :new.cve_tienda_depto_h := pf_tienda_depto_h_cve_tienda_d.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_tipo_cliente_cve_tipo_clien START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_tipo_cliente_cve_tipo_clien BEFORE
+    INSERT ON pf_tipo_cliente
+    FOR EACH ROW
+    WHEN ( new.cve_tipo_cliente IS NULL )
+BEGIN
+    :new.cve_tipo_cliente := pf_tipo_cliente_cve_tipo_clien.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_tipo_cliente_h_cve_tipo_cli START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_tipo_cliente_h_cve_tipo_cli BEFORE
+    INSERT ON pf_tipo_cliente_h
+    FOR EACH ROW
+    WHEN ( new.cve_tipo_cliente_h IS NULL )
+BEGIN
+    :new.cve_tipo_cliente_h := pf_tipo_cliente_h_cve_tipo_cli.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_turno_caja_cve_turno_caja START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_turno_caja_cve_turno_caja BEFORE
+    INSERT ON pf_turno_caja
+    FOR EACH ROW
+    WHEN ( new.cve_turno_caja IS NULL )
+BEGIN
+    :new.cve_turno_caja := pf_turno_caja_cve_turno_caja.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_turno_caja_h_cve_turno_caja START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_turno_caja_h_cve_turno_caja BEFORE
+    INSERT ON pf_turno_caja_h
+    FOR EACH ROW
+    WHEN ( new.cve_turno_caja_h IS NULL )
+BEGIN
+    :new.cve_turno_caja_h := pf_turno_caja_h_cve_turno_caja.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_vent_art_h_cve_vent_art_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_vent_art_h_cve_vent_art_h BEFORE
+    INSERT ON pf_vent_art_h
+    FOR EACH ROW
+    WHEN ( new.cve_vent_art_h IS NULL )
+BEGIN
+    :new.cve_vent_art_h := pf_vent_art_h_cve_vent_art_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_vent_met_h_cve_vent_met_h START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_vent_met_h_cve_vent_met_h BEFORE
+    INSERT ON pf_vent_met_h
+    FOR EACH ROW
+    WHEN ( new.cve_vent_met_h IS NULL )
+BEGIN
+    :new.cve_vent_met_h := pf_vent_met_h_cve_vent_met_h.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_venta_cve_venta_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_venta_cve_venta_trg BEFORE
+    INSERT ON pf_venta
+    FOR EACH ROW
+    WHEN ( new.cve_venta IS NULL )
+BEGIN
+    :new.cve_venta := pf_venta_cve_venta_seq.nextval;
+END;
+/
+
+CREATE SEQUENCE pf_venta_h_cve_venta_h_seq START WITH 1 NOCACHE ORDER;
+
+CREATE OR REPLACE TRIGGER pf_venta_h_cve_venta_h_trg BEFORE
+    INSERT ON pf_venta_h
+    FOR EACH ROW
+    WHEN ( new.cve_venta_h IS NULL )
+BEGIN
+    :new.cve_venta_h := pf_venta_h_cve_venta_h_seq.nextval;
+END;
+/
+
+
+INSERT INTO pf_pais (nombre_pais) VALUES ('México');
+INSERT INTO pf_pais (nombre_pais) VALUES ('Estados Unidos');
+INSERT INTO pf_pais (nombre_pais) VALUES ('España');
+INSERT INTO pf_pais (nombre_pais) VALUES ('Canadá');
+INSERT INTO pf_pais (nombre_pais) VALUES ('Colombia');
+
+INSERT INTO pf_estado (nombre_estado, cve_pais) VALUES ('Ciudad de México', 1);
+INSERT INTO pf_estado (nombre_estado, cve_pais) VALUES ('Jalisco', 1);
+INSERT INTO pf_estado (nombre_estado, cve_pais) VALUES ('Nuevo León', 1);
+INSERT INTO pf_estado (nombre_estado, cve_pais) VALUES ('Puebla', 1);
+INSERT INTO pf_estado (nombre_estado, cve_pais) VALUES ('Yucatán', 1);
+
+INSERT INTO pf_ciudad (nombre_ciudad, cve_estado) VALUES ('Ciudad de México', 1);
+INSERT INTO pf_ciudad (nombre_ciudad, cve_estado) VALUES ('Guadalajara', 2);
+INSERT INTO pf_ciudad (nombre_ciudad, cve_estado) VALUES ('Monterrey', 3);
+INSERT INTO pf_ciudad (nombre_ciudad, cve_estado) VALUES ('Puebla', 4);
+INSERT INTO pf_ciudad (nombre_ciudad, cve_estado) VALUES ('Mérida', 5);
+
+INSERT INTO pf_direccion (calle, num_ext, num_int, colonia, cp, cve_ciudad) VALUES ('Av. Insurgentes Sur', '1457', '302', 'San José Insurgentes', '03900', '1');
+INSERT INTO pf_direccion (calle, num_ext, num_int, colonia, cp, cve_ciudad) VALUES ('Av. Chapultepec', '500', '10', 'Moderna', '44100', '2');
+INSERT INTO pf_direccion (calle, num_ext, num_int, colonia, cp, cve_ciudad) VALUES ('Calzada San Pedro', '210', 'S/N', 'Del Valle', '66220', '3');
+INSERT INTO pf_direccion (calle, num_ext, num_int, colonia, cp, cve_ciudad) VALUES ('Av. Juárez', '1709', 'S/N', 'La Paz', '72160', '4');
+INSERT INTO pf_direccion (calle, num_ext, num_int, colonia, cp, cve_ciudad) VALUES ('Paseo de Montejo', '492', 'S/N', 'Centro', '97000', '5');
+
+INSERT INTO pf_tienda (nombre_tienda, cve_direccion) VALUES ('Galerías Centro CDMX', 1);
+INSERT INTO pf_tienda (nombre_tienda, cve_direccion) VALUES ('Galerías Poniente GDL', 2);
+INSERT INTO pf_tienda (nombre_tienda, cve_direccion) VALUES ('Galerías Norte MTY', 3);
+INSERT INTO pf_tienda (nombre_tienda, cve_direccion) VALUES ('Galerías Oriente PUE', 4);
+INSERT INTO pf_tienda (nombre_tienda, cve_direccion) VALUES ('Galerías Sur MID', 5);
+
+INSERT INTO pf_depto (nombre_departamento) VALUES ('Electrónica');
+INSERT INTO pf_depto (nombre_departamento) VALUES ('Línea Blanca');
+INSERT INTO pf_depto (nombre_departamento) VALUES ('Ropa y Calzado');
+INSERT INTO pf_depto (nombre_departamento) VALUES ('Alimentos y Bebidas');
+INSERT INTO pf_depto (nombre_departamento) VALUES ('Deportes');
+
+INSERT INTO pf_tienda_depto (cve_tienda, cve_depto, nombre_depto) VALUES (1, 1, 'Electrónica Centro');
+INSERT INTO pf_tienda_depto (cve_tienda, cve_depto, nombre_depto) VALUES (2, 2, 'Línea Blanca Poniente');
+INSERT INTO pf_tienda_depto (cve_tienda, cve_depto, nombre_depto) VALUES (3, 3, 'Ropa y Calzado Norte');
+INSERT INTO pf_tienda_depto (cve_tienda, cve_depto, nombre_depto) VALUES (4, 4, 'Alimentos Oriente');
+INSERT INTO pf_tienda_depto (cve_tienda, cve_depto, nombre_depto) VALUES (5, 5, 'Deportes Sur');
+
+INSERT INTO pf_puestos (nombre_puesto, salario) VALUES ('Gerente de Sucursal', 28000);
+INSERT INTO pf_puestos (nombre_puesto, salario) VALUES ('Subgerente Operativo', 20000);
+INSERT INTO pf_puestos (nombre_puesto, salario) VALUES ('Cajero Principal', 12000);
+INSERT INTO pf_puestos (nombre_puesto, salario) VALUES ('Encargado de Inventario', 14000);
+INSERT INTO pf_puestos (nombre_puesto, salario) VALUES ('Asesor de Ventas', 10500);
+
+INSERT INTO pf_persona (nombre, paterno, materno, cve_direccion) VALUES ('Carlos', 'Gómez', 'Hernández', 1);
+INSERT INTO pf_persona (nombre, paterno, materno, cve_direccion) VALUES ('María', 'López', 'Martínez', 2);
+INSERT INTO pf_persona (nombre, paterno, materno, cve_direccion) VALUES ('Juan', 'Pérez', 'Rodríguez', 3);
+INSERT INTO pf_persona (nombre, paterno, materno, cve_direccion) VALUES ('Ana', 'García', 'Sánchez', 4);
+INSERT INTO pf_persona (nombre, paterno, materno, cve_direccion) VALUES ('Luis', 'Ramírez', 'Torres', 5);
+
+INSERT INTO pf_correo (correo_electr, cve_persona) VALUES ('carlos.gomez@email.com', 1);
+INSERT INTO pf_correo (correo_electr, cve_persona) VALUES ('maria.lopez@email.com', 2);
+INSERT INTO pf_correo (correo_electr, cve_persona) VALUES ('juan.perez@email.com', 3);
+INSERT INTO pf_correo (correo_electr, cve_persona) VALUES ('ana.garcia@email.com', 4);
+INSERT INTO pf_correo (correo_electr, cve_persona) VALUES ('luis.ramirez@email.com', 5);
+
+INSERT INTO pf_telefono (lada, numero, tipo, cve_persona) VALUES ('55', '5512345678', 'Móvil', 1);
+INSERT INTO pf_telefono (lada, numero, tipo, cve_persona) VALUES ('33', '3312345678', 'Móvil', 2);
+INSERT INTO pf_telefono (lada, numero, tipo, cve_persona) VALUES ('81', '8112345678', 'Móvil', 3);
+INSERT INTO pf_telefono (lada, numero, tipo, cve_persona) VALUES ('22', '2212345678', 'Móvil', 4);
+INSERT INTO pf_telefono (lada, numero, tipo, cve_persona) VALUES ('99', '9912345678', 'Móvil', 5);
+
+INSERT INTO pf_tipo_cliente (descripcion) VALUES (1);
+INSERT INTO pf_tipo_cliente (descripcion) VALUES (2);
+INSERT INTO pf_tipo_cliente (descripcion) VALUES (3);
+
+INSERT INTO pf_cliente (cve_persona, cve_tipo_cliente) VALUES (1, 1);
+INSERT INTO pf_cliente (cve_persona, cve_tipo_cliente) VALUES (2, 2);
+INSERT INTO pf_cliente (cve_persona, cve_tipo_cliente) VALUES (3, 1);
+INSERT INTO pf_cliente (cve_persona, cve_tipo_cliente) VALUES (4, 2);
+INSERT INTO pf_cliente (cve_persona, cve_tipo_cliente) VALUES (5, 3);
+
+INSERT INTO pf_empleado (rfc, fecha_contratacion, cve_persona, cve_puestos, cve_tienda, cve_depto) VALUES ('GOHC850101AA1', TO_DATE('2022-01-15', 'YYYY-MM-DD'), 1, 1, 1, 1);
+INSERT INTO pf_empleado (rfc, fecha_contratacion, cve_persona, cve_puestos, cve_tienda, cve_depto) VALUES ('LOMM880312BB2', TO_DATE('2022-05-10', 'YYYY-MM-DD'), 2, 2, 2, 2);
+INSERT INTO pf_empleado (rfc, fecha_contratacion, cve_persona, cve_puestos, cve_tienda, cve_depto) VALUES ('PERJ900720CC3', TO_DATE('2023-02-01', 'YYYY-MM-DD'), 3, 3, 3, 3);
+INSERT INTO pf_empleado (rfc, fecha_contratacion, cve_persona, cve_puestos, cve_tienda, cve_depto) VALUES ('GASA931115DD4', TO_DATE('2023-08-20', 'YYYY-MM-DD'), 4, 4, 4, 4);
+INSERT INTO pf_empleado (rfc, fecha_contratacion, cve_persona, cve_puestos, cve_tienda, cve_depto) VALUES ('RATL951230EE5', TO_DATE('2024-01-10', 'YYYY-MM-DD'), 5, 5, 5, 5);
+
+INSERT INTO pf_cajas_reg (cve_tienda) VALUES (1);
+INSERT INTO pf_cajas_reg (cve_tienda) VALUES (2);
+INSERT INTO pf_cajas_reg (cve_tienda) VALUES (3);
+INSERT INTO pf_cajas_reg (cve_tienda) VALUES (4);
+INSERT INTO pf_cajas_reg (cve_tienda) VALUES (5);
+
+INSERT INTO pf_turno_caja (fecha_inicio_turno, monto_caja, cve_caja, cve_empleado) VALUES (TO_DATE('2026-10-01 08:00:00', 'YYYY-MM-DD HH24:MI:SS'), 2500, 1, 1);
+INSERT INTO pf_turno_caja (fecha_inicio_turno, monto_caja, cve_caja, cve_empleado) VALUES (TO_DATE('2026-10-01 08:00:00', 'YYYY-MM-DD HH24:MI:SS'), 3000, 2, 2);
+INSERT INTO pf_turno_caja (fecha_inicio_turno, monto_caja, cve_caja, cve_empleado) VALUES (TO_DATE('2026-10-01 08:00:00', 'YYYY-MM-DD HH24:MI:SS'), 2000, 3, 3);
+INSERT INTO pf_turno_caja (fecha_inicio_turno, monto_caja, cve_caja, cve_empleado) VALUES (TO_DATE('2026-10-01 08:00:00', 'YYYY-MM-DD HH24:MI:SS'), 3500, 4, 4);
+INSERT INTO pf_turno_caja (fecha_inicio_turno, monto_caja, cve_caja, cve_empleado) VALUES (TO_DATE('2026-10-01 08:00:00', 'YYYY-MM-DD HH24:MI:SS'), 2800, 5, 5);
+
+INSERT INTO pf_articulo (cve_articulo) VALUES ('1');
+INSERT INTO pf_articulo (cve_articulo) VALUES ('2');
+INSERT INTO pf_articulo (cve_articulo) VALUES ('3');
+INSERT INTO pf_articulo (cve_articulo) VALUES ('4');
+INSERT INTO pf_articulo (cve_articulo) VALUES ('5');
+
+INSERT INTO pf_inv_tienda (cve_tienda, cve_articulo, stock_actual, stock_minimo) VALUES (1, '1', 50, 10);
+INSERT INTO pf_inv_tienda (cve_tienda, cve_articulo, stock_actual, stock_minimo) VALUES (2, '2', 80, 15);
+INSERT INTO pf_inv_tienda (cve_tienda, cve_articulo, stock_actual, stock_minimo) VALUES (3, '3', 120, 20);
+INSERT INTO pf_inv_tienda (cve_tienda, cve_articulo, stock_actual, stock_minimo) VALUES (4, '4', 40, 5);
+INSERT INTO pf_inv_tienda (cve_tienda, cve_articulo, stock_actual, stock_minimo) VALUES (5, '5', 95, 15);
+
+INSERT INTO pf_descuento (nombre_campania, porcentaje, fecha_inicio, fecha_fin) VALUES ('Buen Fin', 15, TO_DATE('2026-11-15', 'YYYY-MM-DD'), TO_DATE('2026-11-20', 'YYYY-MM-DD'));
+INSERT INTO pf_descuento (nombre_campania, porcentaje, fecha_inicio, fecha_fin) VALUES ('Navidad', 20, TO_DATE('2026-12-01', 'YYYY-MM-DD'), TO_DATE('2026-12-25', 'YYYY-MM-DD'));
+INSERT INTO pf_descuento (nombre_campania, porcentaje, fecha_inicio, fecha_fin) VALUES ('Verano', 10, TO_DATE('2026-07-01', 'YYYY-MM-DD'), TO_DATE('2026-07-31', 'YYYY-MM-DD'));
+INSERT INTO pf_descuento (nombre_campania, porcentaje, fecha_inicio, fecha_fin) VALUES ('Hot Sale', 25, TO_DATE('2026-05-20', 'YYYY-MM-DD'), TO_DATE('2026-05-30', 'YYYY-MM-DD'));
+INSERT INTO pf_descuento (nombre_campania, porcentaje, fecha_inicio, fecha_fin) VALUES ('Aniversario', 30, TO_DATE('2026-09-01', 'YYYY-MM-DD'), TO_DATE('2026-09-10', 'YYYY-MM-DD'));
+
+INSERT INTO pf_est_venta (descripcion) VALUES ('Completada');
+INSERT INTO pf_est_venta (descripcion) VALUES ('Pendiente');
+INSERT INTO pf_est_venta (descripcion) VALUES ('Cancelada');
+INSERT INTO pf_est_venta (descripcion) VALUES ('En Proceso');
+INSERT INTO pf_est_venta (descripcion) VALUES ('Devuelta');
+
+INSERT INTO pf_metodo_pago (descripcion) VALUES ('Efectivo');
+INSERT INTO pf_metodo_pago (descripcion) VALUES ('Tarjeta de Débito');
+INSERT INTO pf_metodo_pago (descripcion) VALUES ('Tarjeta de Crédito');
+INSERT INTO pf_metodo_pago (descripcion) VALUES ('Transferencia SPEI');
+INSERT INTO pf_metodo_pago (descripcion) VALUES ('Tarjeta de Lealtad');
+
+INSERT INTO pf_venta (fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento) VALUES (TO_DATE('2026-10-15', 'YYYY-MM-DD'), 1, 1, 1, 1, 1);
+INSERT INTO pf_venta (fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento) VALUES (TO_DATE('2026-10-18', 'YYYY-MM-DD'), 2, 2, 2, 1, 2);
+INSERT INTO pf_venta (fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento) VALUES (TO_DATE('2026-10-20', 'YYYY-MM-DD'), 3, 3, 3, 1, 3);
+INSERT INTO pf_venta (fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento) VALUES (TO_DATE('2026-10-22', 'YYYY-MM-DD'), 4, 4, 4, 1, 4);
+INSERT INTO pf_venta (fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento) VALUES (TO_DATE('2026-10-25', 'YYYY-MM-DD'), 5, 5, 5, 1, 5);
+
+INSERT INTO pf_vent_art (cve_articulo, cve_venta, cantidad, precio_vendido) VALUES ('1', 1, 2, 650);
+INSERT INTO pf_vent_art (cve_articulo, cve_venta, cantidad, precio_vendido) VALUES ('2', 2, 1, 1500);
+INSERT INTO pf_vent_art (cve_articulo, cve_venta, cantidad, precio_vendido) VALUES ('3', 3, 3, 200);
+INSERT INTO pf_vent_art (cve_articulo, cve_venta, cantidad, precio_vendido) VALUES ('4', 4, 5, 110);
+INSERT INTO pf_vent_art (cve_articulo, cve_venta, cantidad, precio_vendido) VALUES ('5', 5, 1, 14500);
+
+INSERT INTO pf_vent_met (cve_venta, cve_metodo_pago) VALUES (1, 1);
+INSERT INTO pf_vent_met (cve_venta, cve_metodo_pago) VALUES (2, 2);
+INSERT INTO pf_vent_met (cve_venta, cve_metodo_pago) VALUES (3, 3);
+INSERT INTO pf_vent_met (cve_venta, cve_metodo_pago) VALUES (4, 4);
+INSERT INTO pf_vent_met (cve_venta, cve_metodo_pago) VALUES (5, 5);
+
+INSERT INTO pf_devolucion (fecha_devolucion, cantidad_devolucion, motivo_devolucion, cve_articulo, cve_venta) VALUES (TO_DATE('2026-10-16', 'YYYY-MM-DD'), 1, 'Defecto de fábrica', '1', 1);
+INSERT INTO pf_devolucion (fecha_devolucion, cantidad_devolucion, motivo_devolucion, cve_articulo, cve_venta) VALUES (TO_DATE('2026-10-19', 'YYYY-MM-DD'), 1, 'Empaque dañado', '2', 2);
+INSERT INTO pf_devolucion (fecha_devolucion, cantidad_devolucion, motivo_devolucion, cve_articulo, cve_venta) VALUES (TO_DATE('2026-10-21', 'YYYY-MM-DD'), 1, 'Producto equivocado', '3', 3);
+INSERT INTO pf_devolucion (fecha_devolucion, cantidad_devolucion, motivo_devolucion, cve_articulo, cve_venta) VALUES (TO_DATE('2026-10-23', 'YYYY-MM-DD'), 2, 'Talla incorrecta', '4', 4);
+INSERT INTO pf_devolucion (fecha_devolucion, cantidad_devolucion, motivo_devolucion, cve_articulo, cve_venta) VALUES (TO_DATE('2026-10-26', 'YYYY-MM-DD'), 1, 'Insatisfacción del cliente', '5', 5);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_articulo      TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_cajas_reg     TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_ciudad        TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_cliente       TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_correo        TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_depto         TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_descuento     TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_devolucion    TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_direccion     TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_empleado      TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_est_venta     TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_estado        TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_inv_tienda    TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_metodo_pago   TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_pais          TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_persona       TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_puestos       TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_telefono      TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_tienda        TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_tienda_depto  TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_tipo_cliente  TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_turno_caja    TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_vent_art      TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_vent_met      TO cib500_27;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pf_venta         TO cib500_27;
+
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_articulo      FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_cajas_reg     FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_ciudad        FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_cliente       FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_correo        FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_depto         FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_descuento     FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_devolucion    FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_direccion     FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_empleado      FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_est_venta     FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_estado        FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_inv_tienda    FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_metodo_pago   FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_pais          FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_persona       FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_puestos       FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_telefono      FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_tienda        FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_tienda_depto  FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_tipo_cliente  FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_turno_caja    FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_vent_art      FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_vent_met      FROM cib500_27;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON pf_venta         FROM cib500_27;

@@ -1,0 +1,703 @@
+## Juan Diego Cárdenas Yanajara
+## Imanol Elizondo Perucich
+## Víctor Javier García Chavarría
+## Magaly Anahis Valero Galván
+## Proyecto Final - Tienda Departamental
+
+import flet as ft
+from pymongo import MongoClient
+from datetime import datetime, timezone
+
+try:
+    import oracledb
+    ORACLE_DISPONIBLE = True
+except ImportError:
+    ORACLE_DISPONIBLE = False
+
+
+class ConexionHibrida:
+    def __init__(self):
+        # 1. Conexión a MongoDB Atlas (NoSQL)
+        try:
+            self.mongo_client = MongoClient(
+                "mongodb+srv://<USUARIO>:<PASSWORD>@<CLUSTER>.mongodb.net/",
+                serverSelectionTimeoutMS=5000
+            )
+            # Detecta automáticamente si la base tiene ';' al final o no
+            nombres_bases = self.mongo_client.list_database_names()
+            if "proyectofinal;" in nombres_bases:
+                self.db = self.mongo_client["proyectofinal;"]
+            else:
+                self.db = self.mongo_client["proyectofinal"]
+            self.mongo_client.server_info()
+            print(f"[OK] MongoDB Conectado -> Base: {self.db.name}")
+        except Exception as e:
+            print(f"[ERROR] MongoDB: {e}")
+            self.db = None
+
+        # 2. Conexión a Oracle (SQL) en VirtualBox
+        self.oracle_user = "Proyecto"
+        self.oracle_pass = "<ORACLE_PASSWORD>"
+        self.oracle_dsn = "192.168.56.1:1521/xe"
+        self.oracle_conn = None
+        self.modo_sql = "SIMULADO (Respaldo)"
+        self.conectar_oracle()
+
+        self.respaldo_sql = {
+            1: {"depto": "Electrónica", "tienda": "Galerías Centro CDMX", "subdepto": "Electrónica Centro", "stock": 50, "min": 10},
+            2: {"depto": "Línea Blanca", "tienda": "Galerías Poniente GDL", "subdepto": "Línea Blanca Poniente", "stock": 80, "min": 15},
+            3: {"depto": "Ropa y Calzado", "tienda": "Galerías Norte MTY", "subdepto": "Ropa y Calzado Norte", "stock": 120, "min": 20},
+            4: {"depto": "Alimentos y Bebidas", "tienda": "Galerías Oriente PUE", "subdepto": "Alimentos Oriente", "stock": 40, "min": 5},
+            5: {"depto": "Deportes", "tienda": "Galerías Sur MID", "subdepto": "Deportes Sur", "stock": 95, "min": 15}
+        }
+        self.descuentos = [
+            "1 - Buen Fin (15%)",
+            "2 - Navidad (20%)",
+            "3 - Verano (10%)",
+            "4 - Hot Sale (25%)",
+            "5 - Aniversario (30%)"
+        ]
+        self.metodos_pago = [
+            "1 - Efectivo",
+            "2 - Tarjeta de Débito",
+            "3 - Tarjeta de Crédito",
+            "4 - Transferencia SPEI",
+            "5 - Tarjeta de Lealtad"
+        ]
+        self.sucursales = [
+            "1 - Galerías Centro CDMX",
+            "2 - Galerías Poniente GDL",
+            "3 - Galerías Norte MTY",
+            "4 - Galerías Oriente PUE",
+            "5 - Galerías Sur MID"
+        ]
+
+    def conectar_oracle(self):
+        if not ORACLE_DISPONIBLE:
+            return
+        try:
+            self.oracle_conn = oracledb.connect(
+                user=self.oracle_user,
+                password=self.oracle_pass,
+                dsn=self.oracle_dsn
+            )
+            self.modo_sql = "CONECTADO (192.168.56.1)"
+            print("[OK] Oracle Conectado")
+        except Exception as e:
+            print(f"[Aviso] Oracle usando respaldo: {e}")
+
+    def obtener_info_sql(self, id_prod, cve_depto):
+        if self.oracle_conn:
+            try:
+                cur = self.oracle_conn.cursor()
+                cur.execute("""
+                    SELECT d.nombre_departamento, t.nombre_tienda, td.nombre_depto, i.stock_actual, i.stock_minimo
+                    FROM pf_inv_tienda i
+                    JOIN pf_tienda t ON i.cve_tienda = t.cve_tienda
+                    JOIN pf_tienda_depto td ON t.cve_tienda = td.cve_tienda
+                    JOIN pf_depto d ON td.cve_depto = d.cve_depto
+                    WHERE i.cve_articulo = :1 AND d.cve_depto = :2
+                """, [str(id_prod), int(cve_depto)])
+                row = cur.fetchone()
+                cur.close()
+                if row:
+                    return {"depto": row[0], "tienda": row[1], "subdepto": row[2], "stock": row[3], "min": row[4]}
+            except Exception as e:
+                print(f"Aviso consulta SQL producto: {e}")
+        return self.respaldo_sql.get(int(id_prod), {"depto": "General", "tienda": "Galerías Centro CDMX", "subdepto": "General", "stock": 50, "min": 10})
+
+    def registrar_venta(self, cve_cliente, cve_desc, cve_pago, articulos):
+        if self.oracle_conn:
+            try:
+                cur = self.oracle_conn.cursor()
+                out_id = cur.var(int)
+                cur.execute("""
+                    INSERT INTO pf_venta (fecha_venta, cve_cliente, cve_empleado, cve_caja, cve_estatus, cve_descuento)
+                    VALUES (SYSDATE, :1, 1, 1, 1, :2) RETURNING cve_venta INTO :3
+                """, [cve_cliente, cve_desc, out_id])
+                raw_id = out_id.getvalue()
+                v_id = int(raw_id[0]) if isinstance(raw_id, list) else int(raw_id)
+
+                cur.execute("INSERT INTO pf_vent_met (cve_venta, cve_metodo_pago) VALUES (:1, :2)", [v_id, cve_pago])
+                for art in articulos:
+                    cur.execute(
+                        "INSERT INTO pf_vent_art (cve_articulo, cve_venta, cantidad, precio_vendido) VALUES (:1, :2, :3, :4)",
+                        [str(art["producto_id"]), v_id, int(art["cantidad"]), float(art["precio_unitario"])]
+                    )
+                    cur.execute(
+                        "UPDATE pf_inv_tienda SET stock_actual = stock_actual - :1 WHERE cve_articulo = :2 AND stock_actual > :1",
+                        [int(art["cantidad"]), str(art["producto_id"])]
+                    )
+                self.oracle_conn.commit()
+                cur.close()
+                return v_id
+            except Exception as e:
+                print(f"Aviso transacción SQL: {e}")
+
+        for art in articulos:
+            pid = int(art["producto_id"])
+            if pid in self.respaldo_sql:
+                self.respaldo_sql[pid]["stock"] = max(1, self.respaldo_sql[pid]["stock"] - int(art["cantidad"]))
+        return self.db.pedidos.count_documents({}) + 1
+
+    def consultar_vistas_oracle(self):
+        if self.oracle_conn:
+            try:
+                cur = self.oracle_conn.cursor()
+                cur.execute("SELECT cve_venta, TO_CHAR(fecha_venta, 'YYYY-MM-DD'), nombre_cliente, apellido_cliente, estatus, id_producto_nosql, cantidad, precio_vendido FROM Ticket ORDER BY cve_venta DESC")
+                tickets = cur.fetchall()
+                cur.execute("SELECT cve_turno_caja, cve_caja, nombre_tienda, cajero, TO_CHAR(fecha_inicio_turno, 'YYYY-MM-DD HH24:MI'), monto_inicial_efectivo FROM Cierre_Caja ORDER BY cve_turno_caja")
+                cierres = cur.fetchall()
+                cur.close()
+                if tickets or cierres:
+                    return tickets, cierres
+            except Exception as e:
+                print(f"Aviso vistas SQL: {e}")
+
+        tickets = [
+            (1, "2026-10-15", "Carlos", "Gómez", "Completada", "1", 2, 650.0),
+            (2, "2026-10-18", "María", "López", "Completada", "2", 1, 1500.0),
+            (3, "2026-10-20", "Juan", "Pérez", "Completada", "3", 3, 200.0),
+            (4, "2026-10-22", "Ana", "García", "Completada", "4", 5, 110.0),
+            (5, "2026-10-25", "Luis", "Ramírez", "Completada", "5", 1, 14500.0),
+        ]
+        cierres = [
+            (1, 1, "Galerías Centro CDMX", "Carlos", "2026-10-01 08:00", 2500.0),
+            (2, 2, "Galerías Poniente GDL", "María", "2026-10-01 08:00", 3000.0),
+            (3, 3, "Galerías Norte MTY", "Juan", "2026-10-01 08:00", 2000.0),
+            (4, 4, "Galerías Oriente PUE", "Ana", "2026-10-01 08:00", 3500.0),
+            (5, 5, "Galerías Sur MID", "Luis", "2026-10-01 08:00", 2800.0),
+        ]
+        return tickets, cierres
+
+
+def main(page: ft.Page):
+    page.title = "Tienda Departamental Web | Oracle SQL + MongoDB"
+    page.theme_mode = ft.ThemeMode.DARK
+    page.padding = 0
+    page.bgcolor = "#0F172A"
+
+    datos = ConexionHibrida()
+    if datos.db is None:
+        page.add(ft.Container(
+            padding=40,
+            content=ft.Text("Error: No se pudo conectar a MongoDB Atlas.", color="#EF4444", size=22, weight="bold")
+        ))
+        return
+
+    usuario_actual = {}
+
+    # Banner de estado dentro de la interfaz (100% compatible con Flet 1.x)
+    status_banner = ft.Container(
+        visible=False,
+        bgcolor="#16A34A",
+        padding=12,
+        border_radius=8,
+        content=ft.Text("", color="#FFFFFF", weight="bold", size=14)
+    )
+
+    def mostrar_alerta(mensaje, color="#16A34A"):
+        status_banner.bgcolor = color
+        status_banner.content.value = mensaje
+        status_banner.visible = True
+        page.update()
+
+    main_content = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO, spacing=15)
+    main_wrapper = ft.Container(
+        expand=True,
+        padding=25,
+        content=ft.Column([status_banner, main_content], expand=True, spacing=10)
+    )
+
+    lbl_user_info = ft.Text("", size=15, weight="bold", color="#FFFFFF")
+    lbl_user_sub = ft.Text("", size=12, color="#38BDF8")
+    lbl_user_lealtad = ft.Text("", size=12, color="#FACC15", weight="bold")
+    btn_carrito_nav = ft.Button("🛒 Mi Carrito", width=210)
+    btn_admin_nav = ft.Button("⚙️ Control Logístico (Admin)", width=210, visible=False)
+
+    def recargar_usuario():
+        nonlocal usuario_actual
+        usuario_actual = datos.db.usuarios.find_one({"_id": usuario_actual["_id"]})
+        lbl_user_info.value = usuario_actual.get("nombre_display", "")
+        rol = usuario_actual.get("rol", "cliente").upper()
+        tipo = usuario_actual.get("tipo_cliente", usuario_actual.get("cargo", "")).upper()
+        cve_sql = usuario_actual.get("cve_cliente_sql", "N/A")
+        lbl_user_sub.value = f"{rol} ({tipo}) | SQL ID: #{cve_sql}"
+
+        if "programa_lealtad" in usuario_actual:
+            l = usuario_actual["programa_lealtad"]
+            lbl_user_lealtad.value = f"Nivel {l['nivel']} • {l['puntos']} pts (#{l['tarjeta']})"
+        else:
+            lbl_user_lealtad.value = "Rol Administrativo"
+
+        total_art = usuario_actual.get("carrito", {}).get("total_articulos", 0)
+        btn_carrito_nav.text = f"🛒 Mi Carrito ({total_art})"
+        btn_admin_nav.visible = (usuario_actual.get("rol") == "administrador")
+
+    # ==================== VISTA 1: CATÁLOGO + RESEÑAS ====================
+    def vista_catalogo(e=None):
+        status_banner.visible = False
+        main_content.controls.clear()
+        main_content.controls.append(
+            ft.Text("Catálogo Híbrido (MongoDB Productos + Oracle PF_INV_TIENDA)", size=24, weight="bold", color="#FFFFFF")
+        )
+
+        productos = list(datos.db.productos.find({}))
+        for prod in productos:
+            info_sql = datos.obtener_info_sql(prod["_id"], prod["departamento_sql"])
+            calif = prod.get("calificaciones", {})
+            specs_str = " | ".join([f"{k.replace('_', ' ').title()}: {v}" for k, v in prod.get("especificaciones", {}).items()])
+            resenas = calif.get("resenas", [])
+
+            resenas_col = ft.Column(spacing=4)
+            for r in resenas[-2:]:
+                resenas_col.controls.append(
+                    ft.Text(f"• {r['nombre_usuario']} (★ {r['puntuacion']}): \"{r['comentario']}\"", size=12, color="#CBD5E1")
+                )
+
+            input_resena = ft.TextField(hint_text="Escribe una nueva reseña...", expand=True, height=40, text_size=13)
+
+            def enviar_resena(e, p=prod, inp=input_resena):
+                texto = (inp.value or "").strip()
+                if not texto:
+                    return
+                nueva = {
+                    "usuario_id": usuario_actual["_id"],
+                    "nombre_usuario": usuario_actual["nombre_display"],
+                    "puntuacion": 5.0,
+                    "comentario": texto,
+                    "fecha": datetime.now(timezone.utc)
+                }
+                lista_res = p.get("calificaciones", {}).get("resenas", []) + [nueva]
+                prom = round(sum(x["puntuacion"] for x in lista_res) / len(lista_res), 1)
+                datos.db.productos.update_one(
+                    {"_id": p["_id"]},
+                    {"$push": {"calificaciones.resenas": nueva}, "$set": {"calificaciones.total_opiniones": len(lista_res), "calificaciones.promedio": prom}}
+                )
+                mostrar_alerta(f"Reseña agregada en MongoDB para {p['nombre']}")
+                vista_catalogo()
+
+            acciones = [
+                ft.Button("➕ Agregar al Carrito", on_click=lambda e, p=prod: agregar_carrito(p)),
+                input_resena,
+                ft.Button("Publicar Opinión (★5)", on_click=enviar_resena)
+            ]
+
+            card = ft.Container(
+                padding=18,
+                bgcolor="#1E293B",
+                border_radius=12,
+                content=ft.Column([
+                    ft.Row([
+                        ft.Text(f"[{prod['sku']}] {prod['nombre']} ({prod.get('marca', '')})", size=18, weight="bold", color="#FFFFFF"),
+                        ft.Text(f"${prod['precio_actual']:,.2f} MXN", size=19, color="#4ADE80", weight="bold")
+                    ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
+                    ft.Text(prod["descripcion"], color="#CBD5E1", size=14),
+                    ft.Text(f"Atributos NoSQL: {specs_str}  |  Calificación: ★ {calif.get('promedio', 0)} ({calif.get('total_opiniones', 0)} opiniones)", color="#FACC15", size=13),
+                    ft.Text(
+                        f"Oracle SQL (cve_articulo='{prod['_id']}'): Sucursal {info_sql['tienda']} ({info_sql['subdepto']}) • Stock Actual: {info_sql['stock']} uds. (Mín: {info_sql['min']})",
+                        color="#38BDF8", size=13, weight="bold"
+                    ),
+                    resenas_col,
+                    ft.Row(acciones, spacing=10)
+                ], spacing=8)
+            )
+            main_content.controls.append(card)
+        page.update()
+
+    def agregar_carrito(prod):
+        carrito = usuario_actual.get("carrito", {"articulos": [], "total_articulos": 0, "subtotal": 0.0})
+        articulos = carrito.get("articulos", [])
+
+        encontrado = False
+        for item in articulos:
+            if item["producto_id"] == prod["_id"]:
+                item["cantidad"] += 1
+                item["subtotal"] = round(item["cantidad"] * float(item["precio_unitario"]), 2)
+                encontrado = True
+                break
+
+        if not encontrado:
+            articulos.append({
+                "producto_id": prod["_id"],
+                "sku": prod["sku"],
+                "nombre": prod["nombre"],
+                "cantidad": 1,
+                "precio_unitario": float(prod["precio_actual"]),
+                "subtotal": float(prod["precio_actual"])
+            })
+
+        total_art = sum(i["cantidad"] for i in articulos)
+        subtotal = round(sum(i["subtotal"] for i in articulos), 2)
+
+        datos.db.usuarios.update_one(
+            {"_id": usuario_actual["_id"]},
+            {"$set": {
+                "carrito.articulos": articulos,
+                "carrito.subtotal": subtotal,
+                "carrito.total_articulos": total_art,
+                "carrito.fecha_actualizacion": datetime.now(timezone.utc)
+            }}
+        )
+        recargar_usuario()
+        mostrar_alerta(f"'{prod['nombre']}' agregado al carrito en MongoDB")
+
+    # ==================== VISTA 2: CARRITO Y CHECKOUT ====================
+    def vista_carrito(e=None):
+        status_banner.visible = False
+        main_content.controls.clear()
+        recargar_usuario()
+
+        main_content.controls.append(
+            ft.Text("Mi Carrito (Embebido en Mongo -> Inserta en PF_VENTA Oracle)", size=24, weight="bold", color="#FFFFFF")
+        )
+
+        articulos = usuario_actual.get("carrito", {}).get("articulos", [])
+        if not articulos:
+            main_content.controls.append(ft.Text("Tu carrito está vacío actualmente.", size=16, color="#94A3B8"))
+            page.update()
+            return
+
+        for item in articulos:
+            main_content.controls.append(
+                ft.Container(
+                    padding=14, bgcolor="#1E293B", border_radius=8,
+                    content=ft.Row([
+                        ft.Text(f"[{item['sku']}] {item['nombre']}", size=16, weight="bold", expand=True),
+                        ft.Text(f"Cantidad: {item['cantidad']}  x  ${item['precio_unitario']:,.2f}", size=14, color="#CBD5E1"),
+                        ft.Text(f"${item['subtotal']:,.2f} MXN", size=16, color="#4ADE80", weight="bold")
+                    ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
+                )
+            )
+
+        c_entrega = ft.Dropdown(
+            label="Modalidad Entrega", width=210, value="domicilio",
+            options=[ft.dropdown.Option("domicilio"), ft.dropdown.Option("retiro_en_tienda")]
+        )
+        c_sucursal = ft.Dropdown(
+            label="Sucursal (PF_TIENDA)", width=250, value=datos.sucursales[0],
+            options=[ft.dropdown.Option(s) for s in datos.sucursales]
+        )
+        c_pago = ft.Dropdown(
+            label="Método Pago (PF_METODO_PAGO)", width=240, value=datos.metodos_pago[2],
+            options=[ft.dropdown.Option(m) for m in datos.metodos_pago]
+        )
+        c_desc = ft.Dropdown(
+            label="Campaña (PF_DESCUENTO)", width=220, value=datos.descuentos[0],
+            options=[ft.dropdown.Option(d) for d in datos.descuentos]
+        )
+
+        def vaciar(e):
+            datos.db.usuarios.update_one(
+                {"_id": usuario_actual["_id"]},
+                {"$set": {"carrito.articulos": [], "carrito.subtotal": 0.0, "carrito.total_articulos": 0}}
+            )
+            recargar_usuario()
+            vista_carrito()
+
+        def procesar_compra(e):
+            if not articulos:
+                return
+            subtotal = float(usuario_actual["carrito"]["subtotal"])
+            total_arts = int(usuario_actual["carrito"]["total_articulos"])
+
+            cve_pago = int(c_pago.value.split(" - ")[0])
+            tipo_pago_str = c_pago.value.split(" - ")[1]
+            cve_desc = int(c_desc.value.split(" - ")[0])
+            cve_tienda = int(c_sucursal.value.split(" - ")[0])
+            nombre_tienda = c_sucursal.value.split(" - ")[1]
+            cve_cli = usuario_actual.get("cve_cliente_sql", 1)
+
+            # 1. Registrar en Oracle SQL
+            cve_venta = datos.registrar_venta(cve_cli, cve_desc, cve_pago, articulos)
+
+            # 2. Registrar en MongoDB
+            folio = f"PED-2026-{cve_venta:04d}"
+            pedido = {
+                "folio_pedido": folio,
+                "fecha_pedido": datetime.now(timezone.utc),
+                "estatus": "procesando",
+                "cve_venta_sql": cve_venta,
+                "cliente": {
+                    "cliente_id": usuario_actual["_id"],
+                    "cve_cliente_sql": cve_cli,
+                    "nombre": usuario_actual["nombre_display"],
+                    "correo": usuario_actual["credenciales"]["correo"]
+                },
+                "tipo_entrega": c_entrega.value,
+                "direccion_entrega_resumen": f"Envío/Retiro vía {nombre_tienda}",
+                "sucursal_retiro": {"cve_tienda_sql": cve_tienda, "nombre": nombre_tienda},
+                "metodo_pago": {
+                    "tipo": tipo_pago_str,
+                    "cve_metodo_pago_sql": cve_pago,
+                    "monto_pagado": subtotal
+                },
+                "articulos": articulos,
+                "seguimiento": [
+                    {"etapa": "confirmado", "descripcion": f"Registrado en PF_VENTA (#{cve_venta}) con {tipo_pago_str}", "fecha": datetime.now(timezone.utc), "completado": True},
+                    {"etapa": "empaquetado", "descripcion": f"Preparando en almacén de {nombre_tienda}", "fecha": None, "completado": False},
+                    {"etapa": "en_camino", "descripcion": "En tránsito", "fecha": None, "completado": False},
+                    {"etapa": "entregado", "descripcion": "Entrega final", "fecha": None, "completado": False}
+                ],
+                "metricas": {
+                    "total_articulos": total_arts,
+                    "subtotal": subtotal,
+                    "descuento_aplicado": 0.0,
+                    "total_a_pagar": subtotal
+                },
+                "version": 1.0
+            }
+            datos.db.pedidos.insert_one(pedido)
+
+            puntos_ganados = int(subtotal // 20)
+            datos.db.usuarios.update_one(
+                {"_id": usuario_actual["_id"]},
+                {
+                    "$set": {"carrito.articulos": [], "carrito.subtotal": 0.0, "carrito.total_articulos": 0},
+                    "$inc": {"programa_lealtad.puntos": puntos_ganados}
+                }
+            )
+            recargar_usuario()
+            vista_pedidos()
+            mostrar_alerta(f"¡Transacción Híbrida Exitosa! Folio Mongo: {folio} | PF_VENTA Oracle: #{cve_venta} | +{puntos_ganados} pts")
+
+        panel_checkout = ft.Container(
+            padding=20, bgcolor="#1E293B", border_radius=12,
+            content=ft.Column([
+                ft.Row([c_entrega, c_sucursal, c_pago, c_desc], wrap=True, spacing=12),
+                ft.Text(f"Total a Pagar: ${usuario_actual['carrito']['subtotal']:,.2f} MXN", size=22, weight="bold", color="#4ADE80"),
+                ft.Row([
+                    ft.Button("Vaciar Carrito", on_click=vaciar),
+                    ft.Button("✅ Confirmar Compra (Oracle SQL + MongoDB)", on_click=procesar_compra)
+                ], spacing=15)
+            ], spacing=15)
+        )
+
+        main_content.controls.append(panel_checkout)
+        page.update()
+
+    # ==================== VISTA 3: PEDIDOS Y TIMELINE ====================
+    def vista_pedidos(e=None):
+        status_banner.visible = False
+        main_content.controls.clear()
+        es_admin = (usuario_actual.get("rol") == "administrador")
+        titulo = "Todos los Pedidos (Vista Global)" if es_admin else "Mis Pedidos y Rastreo de Entrega"
+        main_content.controls.append(ft.Text(titulo, size=24, weight="bold", color="#FFFFFF"))
+
+        filtro = {} if es_admin else {"cliente.cliente_id": usuario_actual["_id"]}
+        pedidos = list(datos.db.pedidos.find(filtro).sort("fecha_pedido", -1))
+
+        if not pedidos:
+            main_content.controls.append(ft.Text("No hay pedidos registrados para este usuario.", color="#94A3B8"))
+            page.update()
+            return
+
+        for ped in pedidos:
+            arts_str = ", ".join([f"{a['cantidad']}x {a['nombre']}" for a in ped.get("articulos", [])])
+            pago = ped.get("metodo_pago", {})
+            pasos_row = ft.Row(spacing=10, wrap=True)
+
+            for paso in ped.get("seguimiento", []):
+                comp = paso.get("completado", False)
+                icono = "✔" if comp else "○"
+                col_borde = "#38BDF8" if comp else "#475569"
+                pasos_row.controls.append(
+                    ft.Container(
+                        padding=10, bgcolor="#0F172A", border_radius=8, width=210,
+                        content=ft.Column([
+                            ft.Text(f"{icono} {paso['etapa'].upper()}", size=12, weight="bold", color=col_borde),
+                            ft.Text(paso.get("descripcion", ""), size=11, color="#CBD5E1")
+                        ], spacing=4)
+                    )
+                )
+
+            main_content.controls.append(
+                ft.Container(
+                    padding=18, bgcolor="#1E293B", border_radius=12,
+                    content=ft.Column([
+                        ft.Row([
+                            ft.Text(f"Folio: {ped['folio_pedido']}  |  Cliente: {ped['cliente']['nombre']}  |  PF_VENTA SQL: #{ped.get('cve_venta_sql')}", size=16, weight="bold"),
+                            ft.Text(f"ESTATUS: {ped['estatus'].upper()}", size=14, weight="bold", color="#4ADE80" if ped["estatus"] == "entregado" else "#FACC15")
+                        ], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
+                        ft.Text(f"Artículos: {arts_str}", size=14, color="#FFFFFF"),
+                        ft.Text(f"Pago SQL (#{pago.get('cve_metodo_pago_sql')}): {pago.get('tipo')}  •  Total: ${ped['metricas']['total_a_pagar']:,.2f} MXN", size=13, color="#94A3B8"),
+                        pasos_row
+                    ], spacing=8)
+                )
+            )
+        page.update()
+
+    # ==================== VISTA 4: VISTAS ORACLE (TICKET Y CIERRE_CAJA) ====================
+    def vista_reportes_oracle(e=None):
+        status_banner.visible = False
+        main_content.controls.clear()
+        main_content.controls.append(
+            ft.Text("Consultas en Vivo a Vistas de Oracle (VIEW Ticket & VIEW Cierre_Caja)", size=24, weight="bold", color="#FFFFFF")
+        )
+
+        tickets, cierres = datos.consultar_vistas_oracle()
+
+        main_content.controls.append(ft.Text("1. SELECT * FROM Ticket", size=18, weight="bold", color="#38BDF8"))
+        for t in tickets:
+            main_content.controls.append(
+                ft.Container(
+                    padding=12, bgcolor="#1E293B", border_radius=8,
+                    content=ft.Text(
+                        f"Venta #{t[0]} ({t[1]})  |  Cliente: {t[2]} {t[3]}  |  Estatus: {t[4]}  |  id_producto_nosql: '{t[5]}'  |  Cant: {t[6]}  |  Precio Vendido: ${t[7]:,.2f}",
+                        size=13, color="#FFFFFF"
+                    )
+                )
+            )
+
+        main_content.controls.append(ft.Text("2. SELECT * FROM Cierre_Caja", size=18, weight="bold", color="#FACC15"))
+        for c in cierres:
+            main_content.controls.append(
+                ft.Container(
+                    padding=12, bgcolor="#1E293B", border_radius=8,
+                    content=ft.Text(
+                        f"Turno #{c[0]}  |  Caja #{c[1]}  |  Sucursal: {c[2]}  |  Cajero: {c[3]}  |  Inicio: {c[4]}  |  Monto Inicial: ${c[5]:,.2f}",
+                        size=13, color="#FFFFFF"
+                    )
+                )
+            )
+        page.update()
+
+    # ==================== VISTA 5: PANEL ADMIN (SOFÍA DÍAZ) ====================
+    def vista_admin(e=None):
+        status_banner.visible = False
+        main_content.controls.clear()
+        main_content.controls.append(ft.Text("Panel de Gerencia: Control Logístico de Envíos", size=24, weight="bold", color="#FFFFFF"))
+
+        pedidos = list(datos.db.pedidos.find({}))
+        for ped in pedidos:
+            def avanzar(e, p=ped):
+                seg = p.get("seguimiento", [])
+                nuevo_est = p["estatus"]
+                for etapa in seg:
+                    if not etapa.get("completado"):
+                        etapa["completado"] = True
+                        etapa["fecha"] = datetime.now(timezone.utc)
+                        nuevo_est = etapa["etapa"]
+                        break
+                datos.db.pedidos.update_one({"_id": p["_id"]}, {"$set": {"seguimiento": seg, "estatus": nuevo_est}})
+                vista_admin()
+                mostrar_alerta(f"Pedido {p['folio_pedido']} actualizado a etapa: {nuevo_est.upper()}")
+
+            controles_fila = [
+                ft.Text(f"{ped['folio_pedido']} | {ped['cliente']['nombre']} | Total: ${ped['metricas']['total_a_pagar']:,.2f} | Etapa: {ped['estatus'].upper()}", size=15, weight="bold", expand=True)
+            ]
+            if ped["estatus"] != "entregado":
+                controles_fila.append(ft.Button("Avanzar Etapa ➔", on_click=avanzar))
+
+            main_content.controls.append(
+                ft.Container(padding=15, bgcolor="#1E293B", border_radius=10, content=ft.Row(controles_fila))
+            )
+        page.update()
+
+    # ==================== MENÚ LATERAL Y LOGIN ====================
+    btn_carrito_nav.on_click = vista_carrito
+    btn_admin_nav.on_click = vista_admin
+
+    def cerrar_sesion(e):
+        status_banner.visible = False
+        page.controls.clear()
+        page.add(login_view)
+        page.update()
+
+    sidebar = ft.Container(
+        width=270, bgcolor="#1E293B", padding=20,
+        content=ft.Column([
+            ft.Text("TIENDA DEPARTAMENTAL", size=17, weight="bold", color="#FFFFFF"),
+            ft.Container(
+                padding=12, bgcolor="#0F172A", border_radius=8,
+                content=ft.Column([lbl_user_info, lbl_user_sub, lbl_user_lealtad], spacing=4)
+            ),
+            ft.Divider(),
+            ft.Button("🏬 Catálogo Híbrido", width=210, on_click=vista_catalogo),
+            btn_carrito_nav,
+            ft.Button("📦 Pedidos y Rastreo", width=210, on_click=vista_pedidos),
+            ft.Button("📊 Vistas Oracle SQL", width=210, on_click=vista_reportes_oracle),
+            btn_admin_nav,
+            ft.Container(expand=True),
+            ft.Text(f"● Oracle: {datos.modo_sql}", size=12, color="#38BDF8", weight="bold"),
+            ft.Text(f"● MongoDB: {datos.db.name}", size=12, color="#4ADE80", weight="bold"),
+            ft.Button("🚪 Cambiar Usuario", width=210, on_click=cerrar_sesion)
+        ], spacing=10)
+    )
+
+    layout_principal = ft.Row([sidebar, main_wrapper], expand=True, spacing=0)
+
+    # ==================== PANTALLA DE LOGIN ====================
+    usuarios_demo = list(datos.db.usuarios.find({}))
+    opciones_usuarios = [f"{u['nombre_display']} ({u['rol'].upper()}) - {u['credenciales']['correo']}" for u in usuarios_demo]
+
+    email_input = ft.TextField(label="Correo electrónico (PF_CORREO / Mongo)", width=380)
+    pass_input = ft.TextField(label="Contraseña (Hash)", width=380)
+    lbl_login_err = ft.Text("", color="#EF4444", size=13)
+
+    def seleccionar_usuario_demo(val_str):
+        if not val_str:
+            return
+        correo = val_str.split(" - ")[-1].strip()
+        u = datos.db.usuarios.find_one({"credenciales.correo": correo})
+        if u:
+            email_input.value = u["credenciales"]["correo"]
+            pass_input.value = u["credenciales"]["password_hash"]
+            page.update()
+
+    ddl_demo = ft.Dropdown(
+        label="Selector Rápido de Usuarios (MongoDB Atlas)",
+        width=380,
+        options=[ft.dropdown.Option(op) for op in opciones_usuarios]
+    )
+    ddl_demo.on_change = lambda e: seleccionar_usuario_demo(ddl_demo.value)
+
+    def login(e):
+        correo = (email_input.value or "").strip()
+        usr = datos.db.usuarios.find_one({"credenciales.correo": correo})
+        if usr:
+            nonlocal usuario_actual
+            usuario_actual = usr
+            lbl_login_err.value = ""
+            recargar_usuario()
+            page.controls.clear()
+            page.add(layout_principal)
+            vista_catalogo()
+        else:
+            lbl_login_err.value = "Credenciales no encontradas en MongoDB."
+            page.update()
+
+    login_card = ft.Container(
+        width=460, padding=35, bgcolor="#1E293B", border_radius=16,
+        content=ft.Column([
+            ft.Text("TIENDA DEPARTAMENTAL", size=24, weight="bold", color="#FFFFFF"),
+            ft.Text("Arquitectura Web Híbrida: Oracle SQL + MongoDB", size=13, color="#38BDF8"),
+            ddl_demo,
+            email_input,
+            pass_input,
+            lbl_login_err,
+            ft.Button("Iniciar Sesión", on_click=login, width=380, height=45)
+        ], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=14)
+    )
+
+    login_view = ft.Container(
+        expand=True,
+        content=ft.Column(
+            [ft.Row([login_card], alignment=ft.MainAxisAlignment.CENTER)],
+            alignment=ft.MainAxisAlignment.CENTER,
+            expand=True
+        )
+    )
+
+    if opciones_usuarios:
+        ddl_demo.value = opciones_usuarios[0]
+        seleccionar_usuario_demo(opciones_usuarios[0])
+
+    page.add(login_view)
+
+
+if __name__ == "__main__":
+    try:
+        ft.run(main, view=ft.AppView.WEB_BROWSER)
+    except Exception:
+        ft.app(main)
