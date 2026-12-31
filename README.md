@@ -14,6 +14,25 @@ El proyecto incluye scripts de base de datos y una interfaz para recorrer el flu
 - En [`app_tienda.py`](./app_tienda.py): conexión desde Python, consultas SQL, registro de ventas y acceso a MongoDB.
 - En [`PF_Aplicacion.pdf`](./PF_Aplicacion.pdf): referencia visual de la aplicación.
 
+## Diagramas
+### Oracle (SQL)
+Modelo lógico:
+
+![Modelo lógico SQL](docs/sql_modelo_logico.png)
+
+Modelo físico normalizado:
+
+![Modelo físico SQL](docs/sql_modelo_fisico.png)
+
+Tablas históricas (auditoría):
+
+![Tablas históricas SQL](docs/sql_tablas_historicas.png)
+
+### MongoDB
+Diagrama de colecciones y documentos (`usuarios`, `productos`, `pedidos`):
+
+![Diagrama MongoDB](docs/mongo_diagrama.png)
+
 ## Requisitos
 
 - Python 3.10 o posterior.
